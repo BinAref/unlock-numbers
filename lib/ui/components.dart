@@ -1,0 +1,294 @@
+import 'package:flutter/material.dart';
+import 'realm.dart';
+import '../resources/catalog.dart';
+
+class Scene extends StatelessWidget {
+  final Widget child;
+  final bool full;
+  const Scene({super.key, required this.child, this.full = false});
+  @override
+  Widget build(BuildContext context) {
+    final a = Realm.of(context).art;
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        Image.asset(
+          a.image('scene'),
+          fit: BoxFit.cover,
+          alignment: const Alignment(0, -.15),
+          excludeFromSemantics: true,
+        ),
+        ColoredBox(color: a.color(full ? 'overlay' : 'veil')),
+        SafeArea(child: child),
+      ],
+    );
+  }
+}
+
+BoxDecoration frame(ArtDirection a, {bool gold = false, Color? fill}) =>
+    BoxDecoration(
+      color: fill,
+      gradient: fill == null
+          ? LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [a.color('panel'), a.color('panelEnd')],
+            )
+          : null,
+      borderRadius: BorderRadius.circular(a.metric('panelRadius')),
+      border: Border.all(color: a.color(gold ? 'goldDark' : 'border')),
+      boxShadow: [
+        BoxShadow(
+          color: a.color('shadow'),
+          blurRadius: 10,
+          offset: const Offset(0, 3),
+        ),
+      ],
+    );
+
+class Art extends StatelessWidget {
+  final String name;
+  final double? width, height;
+  const Art(this.name, {super.key, this.width, this.height});
+  @override
+  Widget build(BuildContext c) => Image.asset(
+    Realm.of(c).art.image(name),
+    width: width,
+    height: height,
+    fit: BoxFit.contain,
+    excludeFromSemantics: true,
+  );
+}
+
+class GameButton extends StatelessWidget {
+  final String label;
+  final IconData? icon;
+  final VoidCallback? action;
+  final bool primary;
+  const GameButton(
+    this.label,
+    this.action, {
+    super.key,
+    this.icon,
+    this.primary = false,
+  });
+  @override
+  Widget build(BuildContext c) {
+    final a = Realm.of(c).art;
+    final style = FilledButton.styleFrom(
+      backgroundColor: a.color(primary ? 'gold' : 'panel'),
+      foregroundColor: a.color(primary ? 'ink' : 'text'),
+      disabledBackgroundColor: a.color('panel'),
+      disabledForegroundColor: a.color('inactive'),
+      side: BorderSide(color: a.color(primary ? 'goldLight' : 'border')),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      minimumSize: const Size(64, 44),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+    );
+    return FilledButton(
+      onPressed: action,
+      style: style,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          if (icon != null) ...[Icon(icon, size: 19), const SizedBox(width: 7)],
+          Flexible(
+            child: Text(
+              label,
+              textAlign: TextAlign.center,
+              style: const TextStyle(fontWeight: FontWeight.w700),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class SectionTitle extends StatelessWidget {
+  final String text;
+  const SectionTitle(this.text, {super.key});
+  @override
+  Widget build(BuildContext c) {
+    final a = Realm.of(c).art;
+    final line = Flexible(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 72),
+        child: Divider(color: a.color('border')),
+      ),
+    );
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        line,
+        Flexible(
+          flex: 5,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 15),
+            child: Text(
+              text,
+              textAlign: TextAlign.center,
+              style: const TextStyle(fontSize: 21, fontWeight: FontWeight.bold),
+            ),
+          ),
+        ),
+        line,
+      ],
+    );
+  }
+}
+
+class PageFrame extends StatelessWidget {
+  final String titleKey;
+  final Widget child;
+  final bool scroll;
+  const PageFrame(this.titleKey, this.child, {super.key, this.scroll = true});
+  @override
+  Widget build(BuildContext c) {
+    final r = Realm.of(c);
+    return Scene(
+      child: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 620),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(14, 14, 14, 8),
+            child: Column(
+              children: [
+                SectionTitle(r.tr(titleKey)),
+                const SizedBox(height: 14),
+                Expanded(
+                  child: scroll ? SingleChildScrollView(child: child) : child,
+                ),
+                const SizedBox(height: 8),
+                GameButton(
+                  r.tr('home'),
+                  () => r.go(Screen.home),
+                  icon: Icons.home_outlined,
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class Stars extends StatelessWidget {
+  final int count;
+  const Stars(this.count, {super.key});
+  @override
+  Widget build(BuildContext c) {
+    final r = Realm.of(c);
+    return Semantics(
+      label: r.tr('stars', {'n': count}),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: List.generate(
+          3,
+          (i) => Icon(
+            i < count ? Icons.star_rounded : Icons.star_outline_rounded,
+            size: 19,
+            color: r.art.color(i < count ? 'gold' : 'inactive'),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+Future<bool> confirm(
+  BuildContext c,
+  String title,
+  String body,
+  String positive,
+) async {
+  final r = Realm.of(c);
+  return await showDialog<bool>(
+        context: c,
+        builder: (ctx) => AlertDialog(
+          title: Text(title),
+          content: Text(body),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: Text(r.tr('cancel')),
+            ),
+            GameButton(positive, () => Navigator.pop(ctx, true), primary: true),
+          ],
+        ),
+      ) ??
+      false;
+}
+
+Future<void> choose(
+  BuildContext c,
+  String title,
+  List<Choice> options,
+  String active, {
+  bool locale = false,
+}) async {
+  final r = Realm.of(c);
+  final id = await showDialog<String>(
+    context: c,
+    builder: (ctx) => SimpleDialog(
+      title: Text(title),
+      children: options
+          .map(
+            (e) => ListTile(
+              selected: e.id == active,
+              trailing: e.id == active ? const Icon(Icons.check_rounded) : null,
+              title: Text(locale ? e.label : r.tr(e.label)),
+              onTap: () => Navigator.pop(ctx, e.id),
+            ),
+          )
+          .toList(),
+    ),
+  );
+  if (id != null)
+    await r.store.edit((a) {
+      if (locale) {
+        a.lang = id;
+      } else {
+        a.theme = id;
+      }
+    });
+}
+
+class Wallet extends StatelessWidget {
+  const Wallet({super.key});
+  @override
+  Widget build(BuildContext c) {
+    final r = Realm.of(c);
+    return Semantics(
+      label: r.tr('wallet', {'n': r.store.account.coins}),
+      button: true,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(24),
+        onTap: () => r.go(Screen.shop),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+          decoration: frame(r.art),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(
+                Icons.monetization_on_rounded,
+                color: r.art.color('gold'),
+                size: 20,
+              ),
+              const SizedBox(width: 5),
+              Text(
+                r.tr.number(r.store.account.coins),
+                style: const TextStyle(fontWeight: FontWeight.bold),
+              ),
+              const SizedBox(width: 4),
+              const Icon(Icons.add, size: 14),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

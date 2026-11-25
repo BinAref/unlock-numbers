@@ -1,0 +1,9 @@
+{
+  "music": "audio/music.wav",
+  "pick": "audio/pick.wav",
+  "match": "audio/match.wav",
+  "win": "audio/win.wav",
+  "tap": "audio/tap.wav",
+  "reward": "audio/reward.wav",
+  "lose": "audio/lose.wav"
+}

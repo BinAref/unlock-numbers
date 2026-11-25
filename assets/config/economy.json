@@ -1,0 +1,44 @@
+{
+  "startingCoins": 12,
+  "firstClear": 3,
+  "assistPrice": 1,
+  "adHintLimit": 3,
+  "products": [
+    {
+      "id": "coins_1000",
+      "amount": 1000,
+      "demoPrice": "3.99",
+      "currency": "SAR"
+    },
+    {
+      "id": "coins_3000",
+      "amount": 3000,
+      "demoPrice": "9.99",
+      "currency": "SAR"
+    },
+    {
+      "id": "coins_7500",
+      "amount": 7500,
+      "demoPrice": "19.99",
+      "currency": "SAR"
+    },
+    {
+      "id": "coins_15000",
+      "amount": 15000,
+      "demoPrice": "39.99",
+      "currency": "SAR"
+    },
+    {
+      "id": "coins_30000",
+      "amount": 30000,
+      "demoPrice": "69.99",
+      "currency": "SAR"
+    },
+    {
+      "id": "coins_50000",
+      "amount": 50000,
+      "demoPrice": "99.99",
+      "currency": "SAR"
+    }
+  ]
+}

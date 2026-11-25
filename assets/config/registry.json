@@ -1,0 +1,36 @@
+{
+  "locales": [
+    {
+      "id": "ar",
+      "name": "العربية",
+      "file": "assets/locales/ar.json"
+    },
+    {
+      "id": "tr",
+      "name": "Türkçe",
+      "file": "assets/locales/tr.json"
+    },
+    {
+      "id": "en",
+      "name": "English",
+      "file": "assets/locales/en.json"
+    }
+  ],
+  "themes": [
+    {
+      "id": "night",
+      "nameKey": "themeNight",
+      "file": "assets/themes/night.json"
+    },
+    {
+      "id": "day",
+      "nameKey": "themeDay",
+      "file": "assets/themes/day.json"
+    }
+  ],
+  "defaultLocale": "ar",
+  "defaultTheme": "night",
+  "appearance": "assets/themes/kingdom.json",
+  "economy": "assets/config/economy.json",
+  "audio": "assets/config/audio.json"
+}

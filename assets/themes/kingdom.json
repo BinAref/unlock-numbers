@@ -1,0 +1,57 @@
+{
+  "brightness": "dark",
+  "colors": {
+    "base": "171d25",
+    "panel": "252c33",
+    "panelEnd": "1a222c",
+    "text": "faeedb",
+    "muted": "c7c1b5",
+    "gold": "d8b77c",
+    "goldLight": "f3dbab",
+    "goldDark": "a88954",
+    "ink": "31291f",
+    "border": "70624d",
+    "shadow": "6505060d",
+    "deep": "101921",
+    "accent": "78b2aa",
+    "transparent": "00000000",
+    "veil": "b9101925",
+    "highlight": "ffe8ab",
+    "danger": "d6a08d",
+    "inactive": "657079",
+    "overlay": "170c1520",
+    "light": "fff1d9"
+  },
+  "tileColors": [
+    "537e9c",
+    "897397",
+    "5d9282",
+    "b18b62",
+    "ad797e",
+    "528d98"
+  ],
+  "assets": {
+    "logo": "assets/art/title.webp",
+    "scene": "assets/art/night.webp",
+    "map": "assets/art/map.webp",
+    "challenge": "assets/art/challenge.webp",
+    "shop": "assets/art/chest.webp",
+    "guide": "assets/art/book.webp",
+    "lock": "assets/art/lock.webp",
+    "portrait": "assets/art/wizard.webp"
+  },
+  "metrics": {
+    "maxWidth": 1140,
+    "panelRadius": 16,
+    "tileRadius": 11,
+    "boardMax": 450,
+    "tileMax": 82
+  },
+  "motion": {
+    "win": 850,
+    "page": 210,
+    "pick": 210,
+    "match": 165,
+    "ambient": 8000
+  }
+}
