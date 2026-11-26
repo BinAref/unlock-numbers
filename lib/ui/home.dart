@@ -1,117 +1,119 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
-import '../game/model.dart';
-import 'realm.dart';
 import 'components.dart';
+import 'realm.dart';
 import 'settings.dart';
+import 'scene_button.dart';
 
 class HomePage extends StatelessWidget {
   const HomePage({super.key});
+
   @override
-  Widget build(BuildContext c) {
-    final r = Realm.of(c), a = r.store.account;
-    final current = a.campaign != null && !a.campaign!.settled
-        ? a.campaign!.level.number
-        : a.next;
-    return ColoredBox(
-      color: r.art.color('base'),
-      child: SafeArea(
-        child: LayoutBuilder(
-          builder: (c, size) {
-            final compact = size.maxWidth < 700;
-            return SingleChildScrollView(
-              child: Center(
-                child: ConstrainedBox(
-                  constraints: BoxConstraints(
-                    maxWidth: r.art.metric('maxWidth'),
-                  ),
-                  child: Padding(
-                    padding: EdgeInsets.symmetric(
-                      horizontal: compact ? 14 : 30,
-                      vertical: compact ? 7 : 16,
+  Widget build(BuildContext context) {
+    final r = Realm.of(context), account = r.store.account;
+    final resume = account.campaign != null && !account.campaign!.settled;
+    final current = resume ? account.campaign!.level.number : account.next;
+    return Scene(
+      full: true,
+      child: LayoutBuilder(
+        builder: (context, bounds) {
+          final height = math.max(bounds.maxHeight, 450.0);
+          final width = math.min(
+            bounds.maxWidth,
+            height * r.art.metric('sceneWidthRatio'),
+          );
+          final control = math
+              .min(width * .27, height * .21)
+              .clamp(64.0, 145.0)
+              .toDouble();
+          Widget portal(Screen page, String art, String label) => SceneButton(
+            art: art,
+            label: r.tr(label),
+            width: control,
+            height: control,
+            onTap: () => r.go(page),
+          );
+          return SingleChildScrollView(
+            child: Center(
+              child: SizedBox(
+                width: width,
+                height: height,
+                child: Stack(
+                  alignment: Alignment.center,
+                  children: [
+                    Positioned(
+                      top: height * .065,
+                      left: 9,
+                      right: 9,
+                      child: const _Hud(),
                     ),
-                    child: Column(
-                      children: [
-                        const _Hud(),
-                        SizedBox(height: compact ? 10 : 15),
-                        _Gateway(
-                          current,
-                          compact
-                              ? (size.maxHeight * .43)
-                                    .clamp(254, 420)
-                                    .toDouble()
-                              : (size.maxHeight * .48)
-                                    .clamp(312, 510)
-                                    .toDouble(),
-                        ),
-                        Padding(
-                          padding: EdgeInsets.symmetric(
-                            vertical: compact ? 12 : 19,
+                    Align(
+                      alignment: const Alignment(0, -.44),
+                      child: Semantics(
+                        header: true,
+                        label: r.tr('appName'),
+                        child: Art('logo', width: width * .53),
+                      ),
+                    ),
+                    Align(
+                      alignment: const Alignment(-.93, -.06),
+                      child: Tooltip(
+                        message: r.tr('settings'),
+                        excludeFromSemantics: true,
+                        child: portal(Screen.settings, 'settings', 'settings'),
+                      ),
+                    ),
+                    Align(
+                      alignment: const Alignment(.93, -.06),
+                      child: portal(Screen.guide, 'guide', 'guide'),
+                    ),
+                    Align(
+                      alignment: const Alignment(-.93, .28),
+                      child: portal(Screen.map, 'map', 'map'),
+                    ),
+                    Align(
+                      alignment: const Alignment(.93, .28),
+                      child: portal(Screen.shop, 'shop', 'shop'),
+                    ),
+                    Align(
+                      alignment: const Alignment(0, .69),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          SceneButton(
+                            art: 'lock',
+                            label: r.tr(resume ? 'resume' : 'play'),
+                            primary: true,
+                            width: control * 1.25,
+                            height: control * 1.35,
+                            onTap: () => r.start(false, current),
                           ),
-                          child: SectionTitle(r.tr('gates')),
-                        ),
-                        LayoutBuilder(
-                          builder: (c, b) {
-                            final columns = compact ? 2 : 4;
-                            const gap = 10.0;
-                            final width =
-                                (b.maxWidth - gap * (columns - 1)) / columns;
-                            return Wrap(
-                              spacing: gap,
-                              runSpacing: gap,
-                              children: [
-                                for (final card in [
-                                  (
-                                    Screen.map,
-                                    'map',
-                                    'map',
-                                    r.tr('progress', {
-                                      'n': a.cleared.length,
-                                      'total': Level.total,
-                                    }),
-                                  ),
-                                  (
-                                    Screen.challenge,
-                                    'challenge',
-                                    'challenge',
-                                    r.tr('freshPuzzles'),
-                                  ),
-                                  (
-                                    Screen.shop,
-                                    'shop',
-                                    'shop',
-                                    r.tr('goldCoins'),
-                                  ),
-                                  (
-                                    Screen.guide,
-                                    'guide',
-                                    'guide',
-                                    r.tr('rules'),
-                                  ),
-                                ])
-                                  SizedBox(
-                                    width: width,
-                                    height: compact ? 113 : 153,
-                                    child: _Portal(
-                                      card.$1,
-                                      card.$2,
-                                      r.tr(card.$3),
-                                      card.$4,
-                                    ),
-                                  ),
+                          Text(
+                            r.tr('stage', {'n': current}),
+                            style: TextStyle(
+                              color: r.art.color('light'),
+                              fontWeight: FontWeight.w700,
+                              shadows: [
+                                Shadow(
+                                  color: r.art.color('deep'),
+                                  blurRadius: 4,
+                                ),
+                                Shadow(
+                                  color: r.art.color('deep'),
+                                  blurRadius: 8,
+                                ),
                               ],
-                            );
-                          },
-                        ),
-                        const SizedBox(height: 12),
-                      ],
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
-                  ),
+                  ],
                 ),
               ),
-            );
-          },
-        ),
+            ),
+          );
+        },
       ),
     );
   }
@@ -121,208 +123,83 @@ class _Hud extends StatelessWidget {
   const _Hud();
   @override
   Widget build(BuildContext c) {
-    final r = Realm.of(c),
-        a = r.store.account,
-        progress = a.cleared.length % 10;
-    return Row(
-      children: [
-        Expanded(
-          child: InkWell(
-            onTap: () => editProfile(c),
-            child: Row(
-              children: [
-                Container(
-                  width: 43,
-                  height: 43,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    border: Border.all(
-                      color: r.art.color('goldDark'),
-                      width: 1.5,
-                    ),
-                    color: r.art.color('panel'),
-                  ),
-                  clipBehavior: Clip.antiAlias,
-                  child: const Art('portrait'),
-                ),
-                const SizedBox(width: 8),
-                Flexible(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        a.name.isEmpty ? r.tr('explorer') : a.name,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          fontWeight: FontWeight.bold,
-                          fontSize: 13,
-                        ),
-                      ),
-                      Text(
-                        '${r.tr('playerLevel', {'n': 1 + a.cleared.length ~/ 10})} · ${r.tr('percent', {'n': progress * 10})}',
-                        style: TextStyle(
-                          fontSize: 10,
-                          color: r.art.color('muted'),
-                        ),
-                      ),
-                      SizedBox(
-                        width: 76,
-                        child: LinearProgressIndicator(
-                          minHeight: 2,
-                          value: progress / 10,
-                          color: r.art.color('accent'),
-                          backgroundColor: r.art.color('border'),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
+    final r = Realm.of(c), a = r.store.account;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(32),
+        gradient: LinearGradient(
+          colors: [
+            r.art.color('veil'),
+            r.art.color('shadow'),
+            r.art.color('veil'),
+          ],
         ),
-        const Wallet(),
-        IconButton(
-          tooltip: r.tr('theme'),
-          icon: const Icon(Icons.brightness_6_outlined, size: 21),
-          onPressed: () => choose(
-            c,
-            r.tr('theme'),
-            r.store.catalog.themeOptions.toList(),
-            a.theme,
-          ),
-        ),
-        IconButton(
-          tooltip: r.tr('settings'),
-          icon: const Icon(Icons.settings_outlined, size: 21),
-          onPressed: () => r.go(Screen.settings),
-        ),
-      ],
-    );
-  }
-}
-
-class _Gateway extends StatelessWidget {
-  final int level;
-  final double height;
-  const _Gateway(this.level, this.height);
-  @override
-  Widget build(BuildContext c) {
-    final r = Realm.of(c);
-    return Container(
-      height: height,
-      decoration: frame(r.art, gold: true),
-      clipBehavior: Clip.antiAlias,
-      child: Stack(
-        fit: StackFit.expand,
+      ),
+      child: Row(
         children: [
-          Image.asset(
-            r.art.image('scene'),
-            fit: BoxFit.cover,
-            alignment: const Alignment(0, -.22),
-          ),
-          DecoratedBox(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [
-                  r.art.color('transparent'),
-                  r.art.color('transparent'),
-                  r.art.color('shadow'),
+          Expanded(
+            child: InkWell(
+              onTap: () => editProfile(c),
+              child: Row(
+                children: [
+                  const SizedBox(width: 4),
+                  const Art('portrait', width: 40, height: 44),
+                  const SizedBox(width: 5),
+                  Flexible(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          a.name.isEmpty ? r.tr('explorer') : a.name,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        Text(
+                          r.tr('playerLevel', {
+                            'n': 1 + a.cleared.length ~/ 10,
+                          }),
+                          style: TextStyle(
+                            fontSize: 10,
+                            color: r.art.color('light'),
+                          ),
+                        ),
+                        SizedBox(
+                          width: 54,
+                          child: LinearProgressIndicator(
+                            value: (a.cleared.length % 10) / 10,
+                            minHeight: 2,
+                            color: r.art.color('accent'),
+                            backgroundColor: r.art.color('border'),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
                 ],
               ),
             ),
           ),
-          Center(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Semantics(
-                  header: true,
-                  label: r.tr('appName'),
-                  child: Art('logo', height: height * .39),
-                ),
-                SizedBox(height: math.min(16, height * .04)),
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 13,
-                    vertical: 3,
-                  ),
-                  decoration: BoxDecoration(
-                    color: r.art.color('veil'),
-                    borderRadius: BorderRadius.circular(20),
-                  ),
-                  child: Text(
-                    r.tr('stage', {'n': level}),
-                    style: TextStyle(color: r.art.color('light'), fontSize: 13),
-                  ),
-                ),
-                const SizedBox(height: 9),
-                ConstrainedBox(
-                  constraints: const BoxConstraints(minWidth: 167),
-                  child: GameButton(
-                    r.tr(
-                      r.store.account.campaign != null &&
-                              !r.store.account.campaign!.settled
-                          ? 'resume'
-                          : 'play',
-                    ),
-                    () => r.start(false, level),
-                    icon: Icons.lock_open_rounded,
-                    primary: true,
-                  ),
-                ),
-              ],
+          const Wallet(),
+          IconButton(
+            tooltip: r.tr('theme'),
+            icon: const Icon(Icons.brightness_6_outlined, size: 20),
+            onPressed: () => choose(
+              c,
+              r.tr('theme'),
+              r.store.catalog.themeOptions.toList(),
+              a.theme,
             ),
+          ),
+          IconButton(
+            tooltip: r.tr('challenge'),
+            icon: const Art('challenge', width: 29, height: 29),
+            onPressed: () => r.go(Screen.challenge),
           ),
         ],
-      ),
-    );
-  }
-}
-
-class _Portal extends StatelessWidget {
-  final Screen screen;
-  final String art, title, description;
-  const _Portal(this.screen, this.art, this.title, this.description);
-  @override
-  Widget build(BuildContext c) {
-    final r = Realm.of(c);
-    return Material(
-      color: r.art.color('transparent'),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(r.art.metric('panelRadius')),
-        onTap: () => r.go(screen),
-        child: Ink(
-          decoration: frame(r.art),
-          child: Padding(
-            padding: const EdgeInsets.all(7),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Expanded(child: Art(art)),
-                const SizedBox(height: 3),
-                Text(
-                  title,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontWeight: FontWeight.w700,
-                    fontSize: 16,
-                  ),
-                ),
-                Text(
-                  description,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(fontSize: 11, color: r.art.color('muted')),
-                ),
-              ],
-            ),
-          ),
-        ),
       ),
     );
   }

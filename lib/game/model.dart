@@ -6,6 +6,8 @@ class Level {
   final bool challenge;
   // Zero is an empty square. Other values encode pigment * 10 + digit.
   final List<int> tiles, route;
+  // Saves from the original four-neighbor campaign have no direction map.
+  final List<int>? arrows;
   const Level(
     this.number,
     this.size,
@@ -14,6 +16,7 @@ class Level {
     this.seed = 0,
     this.minimum = 0,
     this.challenge = false,
+    this.arrows,
   });
   int digit(int id) => tiles[id] % 10;
   int pigment(int id) => tiles[id] ~/ 10;
@@ -25,7 +28,8 @@ class Level {
     'm': minimum,
     'seed': seed,
     'challenge': challenge,
-    'version': 1,
+    if (arrows != null) 'a': arrows,
+    'version': arrows == null ? 1 : 2,
   };
   factory Level.fromJson(Json j) => Level(
     j['n'],
@@ -35,6 +39,7 @@ class Level {
     minimum: j['m'] ?? 0,
     seed: j['seed'] ?? j['n'],
     challenge: j['challenge'] ?? false,
+    arrows: j['a'] == null ? null : List<int>.from(j['a']),
   );
 }
 

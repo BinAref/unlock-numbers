@@ -76,39 +76,38 @@ void main() {
       expect(tester.takeException(), null);
     },
   );
-  testWidgets(
-    'six board sizes and all three reading directions fit small phones',
-    (tester) async {
-      tester.view.physicalSize = const Size(320, 568);
-      tester.view.devicePixelRatio = 1;
-      addTearDown(tester.view.resetPhysicalSize);
-      addTearDown(tester.view.resetDevicePixelRatio);
-      for (final lang in catalog.languages.keys) {
-        final s = await GameStore.open(
-          catalog,
-          save: MemoryFile(),
-          levels: levels(),
-          reduced: true,
+  testWidgets('nine board sizes fit small phones in all three languages', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(320, 568);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    for (final lang in catalog.languages.keys) {
+      final s = await GameStore.open(
+        catalog,
+        save: MemoryFile(),
+        levels: levels(),
+        reduced: true,
+      );
+      await s.edit((a) {
+        a.lang = lang;
+        a.next = 1200;
+      });
+      for (final n in [1, 13, 43, 105, 205, 341, 517, 713, 941]) {
+        await s.start(false, n, reset: true);
+        await tester.pumpWidget(
+          KingdomApp(s, key: UniqueKey(), enableAudio: false),
         );
-        await s.edit((a) {
-          a.lang = lang;
-          a.next = 400;
-        });
-        for (final n in [1, 4, 20, 64, 200, 400]) {
-          await s.start(false, n, reset: true);
-          await tester.pumpWidget(
-            KingdomApp(s, key: UniqueKey(), enableAudio: false),
-          );
-          await tester.pumpAndSettle();
-          await tester.tap(find.text(s.text('resume')));
-          await tester.pumpAndSettle();
-          expect(
-            find.byType(NumberTile),
-            findsNWidgets(s.account.campaign!.level.route.length),
-          );
-          expect(tester.takeException(), null);
-        }
+        await tester.pumpAndSettle();
+        await tester.tap(find.text(s.text('resume')));
+        await tester.pumpAndSettle();
+        expect(
+          find.byType(NumberTile),
+          findsNWidgets(s.account.campaign!.level.route.length),
+        );
+        expect(tester.takeException(), null);
       }
-    },
-  );
+    }
+  });
 }

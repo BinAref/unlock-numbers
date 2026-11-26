@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:math';
 import 'package:flutter/services.dart';
 import 'model.dart';
+import 'directions.dart';
 
 import 'solver.dart';
 
@@ -26,12 +27,15 @@ class LevelRepository {
     // Certified domains are permuted by symmetries preserving adjacency, the bottom
     // frontier and the five complementary digit classes. Every route is replayed.
     final bounds = [
-      (1, 2),
-      (3, 13),
-      (14, 51),
-      (52, 149),
-      (150, 369),
-      (370, 1200),
+      (1, 12),
+      (13, 42),
+      (43, 104),
+      (105, 204),
+      (205, 340),
+      (341, 516),
+      (517, 712),
+      (713, 940),
+      (941, Level.total),
     ];
     final range = bounds[min(rank - 1, bounds.length - 1)];
     var id = range.$1 + random.nextInt(range.$2 - range.$1 + 1);
@@ -40,11 +44,15 @@ class LevelRepository {
     final classes = [1, 2, 3, 4, 5]..shuffle(random);
     int reflect(int pos) => mirror ? (pos ~/ n) * n + n - 1 - pos % n : pos;
     final pieces = List.filled(n * n, 0);
+    final arrows = List.filled(n * n, 0);
     for (int i = 0; i < pieces.length; i++) {
       if (base.tiles[i] == 0) continue;
       final v = base.digit(i), k = classes[min(v, 10 - v) - 1];
       pieces[reflect(i)] =
           10 * random.nextInt(6) + (random.nextBool() ? k : 10 - k);
+      arrows[reflect(i)] = mirror
+          ? TileDirection.mirror(base.arrows![i])
+          : base.arrows![i];
     }
     final stage = Level(
       rank,
@@ -54,6 +62,7 @@ class LevelRepository {
       challenge: true,
       seed: seed,
       minimum: base.minimum,
+      arrows: arrows,
     );
     if (verify(stage, BoardState.start(stage), stage.route) == null)
       throw StateError('invalidLevel');

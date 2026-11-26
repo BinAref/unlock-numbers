@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'realm.dart';
 import 'components.dart';
+import 'install_option.dart';
 
 Future<void> editProfile(BuildContext c) async {
   final r = Realm.of(c);
@@ -46,6 +47,7 @@ class SettingsPage extends StatelessWidget {
         padding: const EdgeInsets.symmetric(vertical: 6),
         child: Column(
           children: [
+            const InstallOption(),
             for (final e in icons.entries)
               SwitchListTile(
                 secondary: Icon(e.value),

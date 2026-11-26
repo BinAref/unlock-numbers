@@ -567,9 +567,26 @@ class GamePageState extends State<GamePage> with WidgetsBindingObserver {
                               child: AspectRatio(
                                 aspectRatio: 1,
                                 child: DecoratedBox(
-                                  decoration: frame(a, gold: true),
+                                  decoration: BoxDecoration(
+                                    image: DecorationImage(
+                                      image: AssetImage(a.image('boardFrame')),
+                                      fit: BoxFit.fill,
+                                      scale: 3,
+                                      centerSlice: const Rect.fromLTRB(
+                                        25,
+                                        78,
+                                        156,
+                                        188,
+                                      ),
+                                    ),
+                                  ),
                                   child: Padding(
-                                    padding: const EdgeInsets.all(7),
+                                    padding: const EdgeInsets.fromLTRB(
+                                      17,
+                                      25,
+                                      18,
+                                      10,
+                                    ),
                                     child: Directionality(
                                       textDirection: TextDirection.ltr,
                                       child: GridView.builder(
@@ -588,11 +605,11 @@ class GamePageState extends State<GamePage> with WidgetsBindingObserver {
                                           return Semantics(
                                             label: flag == 0
                                                 ? tr('empty')
-                                                : tr(
-                                                    flag == 1
-                                                        ? 'lockedTile'
-                                                        : 'openTile',
-                                                    {'n': l.digit(i)},
+                                                : boardTileLabel(
+                                                    tr,
+                                                    l,
+                                                    i,
+                                                    flag == 1,
                                                   ),
                                             button: flag == 2,
                                             enabled: flag == 2,
@@ -621,6 +638,7 @@ class GamePageState extends State<GamePage> with WidgetsBindingObserver {
                                                         l,
                                                         i,
                                                         locked: flag == 1,
+                                                        showArrows: true,
                                                         highlight: i == hint,
                                                       ),
                                               ),

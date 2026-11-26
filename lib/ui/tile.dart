@@ -1,17 +1,40 @@
 import 'package:flutter/material.dart';
 import '../game/model.dart';
+import '../game/directions.dart';
+import '../resources/catalog.dart';
 import 'realm.dart';
+
+String boardTileLabel(Texts tr, Level level, int id, bool locked) {
+  final tile = tr(locked ? 'lockedTile' : 'openTile', {'n': level.digit(id)});
+  final arrows = level.arrows;
+  if (arrows == null) return tile;
+  final directions = TileDirection.read(
+    arrows[id],
+  ).map((d) => tr('arrow${d.name}')).toList();
+  return tr('tileDirections', {
+    'tile': tile,
+    'directions': directions.isEmpty
+        ? tr('arrowNone')
+        : directions.length == 1
+        ? directions.first
+        : tr('twoDirections', {
+            'first': directions.first,
+            'second': directions.last,
+          }),
+  });
+}
 
 class NumberTile extends StatelessWidget {
   final Level level;
   final int id;
-  final bool locked, highlight;
+  final bool locked, highlight, showArrows;
   const NumberTile(
     this.level,
     this.id, {
     super.key,
     this.locked = false,
     this.highlight = false,
+    this.showArrows = false,
   });
   @override
   Widget build(BuildContext c) {
@@ -52,6 +75,20 @@ class NumberTile extends StatelessWidget {
           child: Stack(
             alignment: Alignment.center,
             children: [
+              if (showArrows && level.arrows != null)
+                for (final dir in TileDirection.read(level.arrows![id]))
+                  Align(
+                    alignment: Alignment(dir.col * .98, dir.row * .98),
+                    child: RotatedBox(
+                      quarterTurns: dir.index,
+                      child: CustomPaint(
+                        size: Size(side * .22, side * .15),
+                        painter: _Arrowhead(
+                          a.color(locked ? 'muted' : 'goldLight'),
+                        ),
+                      ),
+                    ),
+                  ),
               Text(
                 r.tr.number(level.digit(id)),
                 style: TextStyle(
@@ -77,4 +114,21 @@ class NumberTile extends StatelessWidget {
       },
     );
   }
+}
+
+class _Arrowhead extends CustomPainter {
+  final Color color;
+  const _Arrowhead(this.color);
+  @override
+  void paint(Canvas canvas, Size size) {
+    final path = Path()
+      ..moveTo(size.width / 2, 0)
+      ..lineTo(size.width, size.height)
+      ..lineTo(0, size.height)
+      ..close();
+    canvas.drawPath(path, Paint()..color = color);
+  }
+
+  @override
+  bool shouldRepaint(_Arrowhead oldDelegate) => color != oldDelegate.color;
 }

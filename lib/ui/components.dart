@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'realm.dart';
 import '../resources/catalog.dart';
@@ -12,11 +14,52 @@ class Scene extends StatelessWidget {
     return Stack(
       fit: StackFit.expand,
       children: [
-        Image.asset(
-          a.image('scene'),
-          fit: BoxFit.cover,
-          alignment: const Alignment(0, -.15),
-          excludeFromSemantics: true,
+        LayoutBuilder(
+          builder: (context, bounds) {
+            final width = math.min(
+              bounds.maxWidth,
+              bounds.maxHeight * a.metric('sceneWidthRatio'),
+            );
+            final picture = Image.asset(
+              a.image('scene'),
+              fit: BoxFit.fill,
+              width: width,
+              height: bounds.maxHeight,
+              excludeFromSemantics: true,
+            );
+            if (width >= bounds.maxWidth) return picture;
+            return Stack(
+              fit: StackFit.expand,
+              children: [
+                ClipRect(
+                  child: ImageFiltered(
+                    imageFilter: ui.ImageFilter.blur(sigmaX: 18, sigmaY: 18),
+                    child: Image.asset(
+                      a.image('scene'),
+                      fit: BoxFit.cover,
+                      excludeFromSemantics: true,
+                    ),
+                  ),
+                ),
+                ColoredBox(color: a.color('veil')),
+                Center(
+                  child: ShaderMask(
+                    shaderCallback: (rect) => LinearGradient(
+                      colors: [
+                        a.color('transparent'),
+                        a.color('light'),
+                        a.color('light'),
+                        a.color('transparent'),
+                      ],
+                      stops: const [0, .055, .945, 1],
+                    ).createShader(rect),
+                    blendMode: BlendMode.dstIn,
+                    child: picture,
+                  ),
+                ),
+              ],
+            );
+          },
         ),
         ColoredBox(color: a.color(full ? 'overlay' : 'veil')),
         SafeArea(child: child),
@@ -76,31 +119,42 @@ class GameButton extends StatelessWidget {
   Widget build(BuildContext c) {
     final a = Realm.of(c).art;
     final style = FilledButton.styleFrom(
-      backgroundColor: a.color(primary ? 'gold' : 'panel'),
-      foregroundColor: a.color(primary ? 'ink' : 'text'),
-      disabledBackgroundColor: a.color('panel'),
+      backgroundColor: a.color('transparent'),
+      foregroundColor: a.color(primary ? 'goldLight' : 'light'),
+      disabledBackgroundColor: a.color('transparent'),
       disabledForegroundColor: a.color('inactive'),
-      side: BorderSide(color: a.color(primary ? 'goldLight' : 'border')),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       minimumSize: const Size(64, 44),
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
     );
-    return FilledButton(
-      onPressed: action,
-      style: style,
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          if (icon != null) ...[Icon(icon, size: 19), const SizedBox(width: 7)],
-          Flexible(
-            child: Text(
-              label,
-              textAlign: TextAlign.center,
-              style: const TextStyle(fontWeight: FontWeight.w700),
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        image: DecorationImage(
+          image: AssetImage(a.image('plaque')),
+          fit: BoxFit.fill,
+          opacity: action == null ? .48 : 1,
+        ),
+      ),
+      child: FilledButton(
+        onPressed: action,
+        style: style,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            if (icon != null) ...[
+              Icon(icon, size: 19),
+              const SizedBox(width: 7),
+            ],
+            Flexible(
+              child: Text(
+                label,
+                textAlign: TextAlign.center,
+                style: const TextStyle(fontWeight: FontWeight.w700),
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
