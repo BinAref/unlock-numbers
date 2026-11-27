@@ -1,0 +1,968 @@
+{
+  "art": {
+    "game2-stars": "assets/art/game2-stars.webp",
+    "scene-game2": "assets/art/scene-game2.webp",
+    "game3-stars": "assets/art/game3-stars.webp",
+    "scene-game3": "assets/art/scene-game3.webp",
+    "game4-stars": "assets/art/game4-stars.webp",
+    "scene-game4": "assets/art/scene-game4.webp",
+    "game5-stars": "assets/art/game5-stars.webp",
+    "scene-game5": "assets/art/scene-game5.webp",
+    "game6-stars": "assets/art/game6-stars.webp",
+    "scene-game6": "assets/art/scene-game6.webp",
+    "game7-stars": "assets/art/game7-stars.webp",
+    "scene-game7": "assets/art/scene-game7.webp",
+    "home-profile": "assets/art/home-profile.webp",
+    "home-wallet": "assets/art/home-wallet.webp",
+    "home-settings": "assets/art/home-settings.webp",
+    "home-guide": "assets/art/home-guide.webp",
+    "home-map": "assets/art/home-map.webp",
+    "home-shop": "assets/art/home-shop.webp",
+    "home-play": "assets/art/home-play.webp",
+    "home-logo": "assets/art/home-logo.webp",
+    "scene-home": "assets/art/scene-home.webp",
+    "switch-on": "assets/art/switch-on.webp",
+    "switch-off": "assets/art/switch-off.webp",
+    "settings-profile": "assets/art/settings-profile.webp",
+    "settings-language": "assets/art/settings-language.webp",
+    "settings-theme": "assets/art/settings-theme.webp",
+    "settings-help": "assets/art/settings-help.webp",
+    "settings-about": "assets/art/settings-about.webp",
+    "settings-privacy": "assets/art/settings-privacy.webp",
+    "settings-music": "assets/art/settings-music.webp",
+    "settings-sound": "assets/art/settings-sound.webp",
+    "settings-vibrate": "assets/art/settings-vibrate.webp",
+    "scene-settings": "assets/art/scene-settings.webp",
+    "scene-guide": "assets/art/scene-guide.webp",
+    "example-pick": "assets/art/example-pick.webp",
+    "example-equal": "assets/art/example-equal.webp",
+    "example-ten": "assets/art/example-ten.webp",
+    "example-tray": "assets/art/example-tray.webp",
+    "example-win": "assets/art/example-win.webp",
+    "scene-map": "assets/art/scene-map.webp",
+    "pack0": "assets/art/pack0.webp",
+    "pack1": "assets/art/pack1.webp",
+    "pack3": "assets/art/pack3.webp",
+    "pack4": "assets/art/pack4.webp",
+    "tab-coins": "assets/art/tab-coins.webp",
+    "tab-offers": "assets/art/tab-offers.webp",
+    "tab-bundles": "assets/art/tab-bundles.webp",
+    "scene-shop": "assets/art/scene-shop.webp",
+    "scene-shopPortrait": "assets/art/scene-shopPortrait.webp",
+    "homeIcon": "assets/art/homeIcon.webp"
+  },
+  "scenes": {
+    "game2": {
+      "size": [
+        941,
+        1672
+      ],
+      "boxes": {
+        "board": [
+          123,
+          905,
+          819,
+          1543
+        ],
+        "title": [
+          335,
+          179,
+          597,
+          240
+        ],
+        "stars": [
+          346,
+          248,
+          596,
+          305
+        ],
+        "coins": [
+          736,
+          188,
+          824,
+          224
+        ],
+        "pause": [
+          52,
+          145,
+          208,
+          282
+        ],
+        "rack": [
+          150,
+          707,
+          774,
+          832
+        ],
+        "tools": [
+          102,
+          394,
+          839,
+          623
+        ],
+        "progress": [
+          301,
+          1615,
+          639,
+          1654
+        ],
+        "wallet": [
+          671,
+          169,
+          929,
+          245
+        ]
+      }
+    },
+    "game3": {
+      "size": [
+        941,
+        1672
+      ],
+      "boxes": {
+        "board": [
+          78,
+          790,
+          864,
+          1514
+        ],
+        "title": [
+          320,
+          118,
+          603,
+          181
+        ],
+        "stars": [
+          315,
+          190,
+          613,
+          263
+        ],
+        "coins": [
+          712,
+          108,
+          840,
+          151
+        ],
+        "pause": [
+          24,
+          82,
+          165,
+          208
+        ],
+        "rack": [
+          161,
+          579,
+          781,
+          694
+        ],
+        "tools": [
+          117,
+          309,
+          824,
+          526
+        ],
+        "progress": [
+          301,
+          1600,
+          639,
+          1654
+        ],
+        "wallet": [
+          647,
+          89,
+          929,
+          172
+        ]
+      }
+    },
+    "game4": {
+      "size": [
+        1060,
+        1484
+      ],
+      "boxes": {
+        "board": [
+          145,
+          687,
+          916,
+          1376
+        ],
+        "title": [
+          392,
+          75,
+          659,
+          128
+        ],
+        "stars": [
+          406,
+          130,
+          657,
+          194
+        ],
+        "coins": [
+          828,
+          84,
+          966,
+          132
+        ],
+        "pause": [
+          36,
+          46,
+          183,
+          160
+        ],
+        "rack": [
+          202,
+          487,
+          855,
+          614
+        ],
+        "tools": [
+          146,
+          235,
+          914,
+          440
+        ],
+        "progress": [
+          339,
+          1436,
+          720,
+          1466
+        ],
+        "wallet": [
+          763,
+          65,
+          1048,
+          153
+        ]
+      }
+    },
+    "game5": {
+      "size": [
+        941,
+        1671
+      ],
+      "boxes": {
+        "board": [
+          76,
+          765,
+          866,
+          1513
+        ],
+        "title": [
+          373,
+          101,
+          570,
+          155
+        ],
+        "stars": [
+          350,
+          163,
+          590,
+          239
+        ],
+        "coins": [
+          737,
+          110,
+          855,
+          158
+        ],
+        "pause": [
+          32,
+          73,
+          160,
+          195
+        ],
+        "rack": [
+          160,
+          559,
+          781,
+          687
+        ],
+        "tools": [
+          115,
+          294,
+          826,
+          504
+        ],
+        "progress": [
+          301,
+          1600,
+          639,
+          1653
+        ],
+        "wallet": [
+          672,
+          91,
+          929,
+          179
+        ]
+      }
+    },
+    "game6": {
+      "size": [
+        1024,
+        1536
+      ],
+      "boxes": {
+        "board": [
+          115,
+          639,
+          905,
+          1408
+        ],
+        "title": [
+          404,
+          97,
+          628,
+          157
+        ],
+        "stars": [
+          397,
+          157,
+          630,
+          222
+        ],
+        "coins": [
+          811,
+          107,
+          922,
+          156
+        ],
+        "pause": [
+          30,
+          82,
+          167,
+          199
+        ],
+        "rack": [
+          217,
+          473,
+          811,
+          586
+        ],
+        "tools": [
+          148,
+          255,
+          876,
+          434
+        ],
+        "progress": [
+          327,
+          1480,
+          696,
+          1518
+        ],
+        "wallet": [
+          746,
+          88,
+          1012,
+          177
+        ]
+      }
+    },
+    "game7": {
+      "size": [
+        1086,
+        1448
+      ],
+      "boxes": {
+        "board": [
+          121,
+          583,
+          960,
+          1345
+        ],
+        "title": [
+          390,
+          90,
+          674,
+          140
+        ],
+        "stars": [
+          417,
+          137,
+          670,
+          191
+        ],
+        "coins": [
+          864,
+          85,
+          982,
+          127
+        ],
+        "pause": [
+          40,
+          51,
+          188,
+          171
+        ],
+        "rack": [
+          273,
+          410,
+          809,
+          518
+        ],
+        "tools": [
+          141,
+          215,
+          945,
+          382
+        ],
+        "progress": [
+          347,
+          1403,
+          738,
+          1430
+        ],
+        "wallet": [
+          799,
+          66,
+          1074,
+          148
+        ]
+      }
+    },
+    "home": {
+      "size": [
+        941,
+        1672
+      ],
+      "boxes": {
+        "profile": [
+          88,
+          90,
+          540,
+          245
+        ],
+        "wallet": [
+          546,
+          131,
+          870,
+          235
+        ],
+        "player": [
+          255,
+          133,
+          482,
+          181
+        ],
+        "rank": [
+          212,
+          182,
+          252,
+          220
+        ],
+        "xp": [
+          273,
+          192,
+          482,
+          214
+        ],
+        "coins": [
+          644,
+          161,
+          776,
+          205
+        ],
+        "logo": [
+          206,
+          354,
+          734,
+          631
+        ],
+        "gate": [
+          341,
+          658,
+          597,
+          872
+        ],
+        "settings": [
+          13,
+          659,
+          264,
+          918
+        ],
+        "guide": [
+          683,
+          657,
+          932,
+          919
+        ],
+        "map": [
+          8,
+          968,
+          268,
+          1258
+        ],
+        "shop": [
+          682,
+          962,
+          934,
+          1259
+        ],
+        "play": [
+          264,
+          944,
+          678,
+          1350
+        ],
+        "settingsLabel": [
+          62,
+          840,
+          245,
+          887
+        ],
+        "guideLabel": [
+          707,
+          841,
+          899,
+          889
+        ],
+        "mapLabel": [
+          47,
+          1169,
+          239,
+          1221
+        ],
+        "shopLabel": [
+          725,
+          1168,
+          903,
+          1220
+        ],
+        "playLabel": [
+          314,
+          1133,
+          628,
+          1249
+        ]
+      }
+    },
+    "settings": {
+      "size": [
+        864,
+        1536
+      ],
+      "boxes": {
+        "title": [
+          283,
+          278,
+          589,
+          340
+        ],
+        "home": [
+          341,
+          1243,
+          523,
+          1438
+        ],
+        "extra": [
+          118,
+          1132,
+          746,
+          1199
+        ],
+        "music": [
+          110,
+          404,
+          753,
+          494
+        ],
+        "musicLabel": [
+          239,
+          419,
+          597,
+          477
+        ],
+        "musicSwitch": [
+          606,
+          410,
+          735,
+          487
+        ],
+        "sound": [
+          110,
+          512,
+          753,
+          602
+        ],
+        "soundLabel": [
+          239,
+          527,
+          597,
+          585
+        ],
+        "soundSwitch": [
+          606,
+          518,
+          735,
+          595
+        ],
+        "vibrate": [
+          110,
+          621,
+          753,
+          711
+        ],
+        "vibrateLabel": [
+          239,
+          636,
+          597,
+          694
+        ],
+        "vibrateSwitch": [
+          606,
+          627,
+          735,
+          704
+        ],
+        "profile": [
+          112,
+          758,
+          316,
+          918
+        ],
+        "profileLabel": [
+          124,
+          862,
+          304,
+          903
+        ],
+        "language": [
+          329,
+          758,
+          533,
+          918
+        ],
+        "languageLabel": [
+          341,
+          862,
+          521,
+          903
+        ],
+        "theme": [
+          550,
+          758,
+          754,
+          918
+        ],
+        "themeLabel": [
+          562,
+          862,
+          742,
+          903
+        ],
+        "help": [
+          112,
+          953,
+          316,
+          1113
+        ],
+        "helpLabel": [
+          124,
+          1057,
+          304,
+          1098
+        ],
+        "about": [
+          329,
+          953,
+          533,
+          1113
+        ],
+        "aboutLabel": [
+          341,
+          1057,
+          521,
+          1098
+        ],
+        "privacy": [
+          550,
+          953,
+          754,
+          1113
+        ],
+        "privacyLabel": [
+          562,
+          1057,
+          742,
+          1098
+        ]
+      }
+    },
+    "guide": {
+      "size": [
+        865,
+        1536
+      ],
+      "boxes": {
+        "title": [
+          232,
+          199,
+          635,
+          264
+        ],
+        "home": [
+          343,
+          1269,
+          526,
+          1440
+        ],
+        "row0": [
+          96,
+          335,
+          770,
+          494
+        ],
+        "row1": [
+          96,
+          508,
+          770,
+          624
+        ],
+        "row2": [
+          96,
+          639,
+          770,
+          767
+        ],
+        "row3": [
+          96,
+          782,
+          770,
+          916
+        ],
+        "row4": [
+          96,
+          930,
+          770,
+          1048
+        ],
+        "row5": [
+          96,
+          1065,
+          770,
+          1213
+        ]
+      }
+    },
+    "map": {
+      "size": [
+        864,
+        1536
+      ],
+      "boxes": {
+        "home": [
+          350,
+          1290,
+          525,
+          1454
+        ],
+        "previous": [
+          307,
+          1148,
+          503,
+          1256
+        ],
+        "next": [
+          356,
+          0,
+          511,
+          80
+        ],
+        "node0": [
+          196,
+          1029,
+          365,
+          1160
+        ],
+        "node1": [
+          115,
+          906,
+          300,
+          1021
+        ],
+        "node2": [
+          219,
+          780,
+          403,
+          910
+        ],
+        "node3": [
+          303,
+          630,
+          572,
+          791
+        ],
+        "node4": [
+          369,
+          507,
+          561,
+          622
+        ],
+        "node5": [
+          511,
+          403,
+          707,
+          526
+        ],
+        "node6": [
+          419,
+          311,
+          595,
+          422
+        ],
+        "node7": [
+          445,
+          227,
+          618,
+          319
+        ],
+        "node8": [
+          595,
+          150,
+          760,
+          250
+        ]
+      }
+    },
+    "shop": {
+      "size": [
+        941,
+        574
+      ],
+      "boxes": {
+        "title": [
+          393,
+          82,
+          545,
+          118
+        ],
+        "coins": [
+          752,
+          42,
+          827,
+          68
+        ],
+        "home": [
+          388,
+          480,
+          567,
+          573
+        ],
+        "tabs": [
+          120,
+          159,
+          240,
+          427
+        ],
+        "products": [
+          257,
+          142,
+          794,
+          452
+        ],
+        "pack0": [
+          260,
+          141,
+          439,
+          286
+        ],
+        "pack1": [
+          444,
+          141,
+          604,
+          286
+        ],
+        "pack2": [
+          608,
+          139,
+          792,
+          286
+        ],
+        "pack3": [
+          260,
+          297,
+          439,
+          452
+        ],
+        "pack4": [
+          444,
+          297,
+          604,
+          452
+        ],
+        "pack5": [
+          608,
+          295,
+          792,
+          452
+        ],
+        "notice": [
+          139,
+          453,
+          797,
+          485
+        ],
+        "shopInterior": [
+          113,
+          132,
+          801,
+          459
+        ]
+      }
+    },
+    "shopPortrait": {
+      "size": [
+        941,
+        1450
+      ],
+      "boxes": {
+        "title": [
+          393,
+          82,
+          545,
+          118
+        ],
+        "coins": [
+          752,
+          42,
+          827,
+          68
+        ],
+        "tabs": [
+          132,
+          177,
+          813,
+          313
+        ],
+        "products": [
+          120,
+          328,
+          817,
+          1192
+        ],
+        "home": [
+          358,
+          1280,
+          582,
+          1440
+        ],
+        "notice": [
+          116,
+          1197,
+          825,
+          1266
+        ],
+        "shopInterior": [
+          110,
+          152,
+          834,
+          1270
+        ]
+      }
+    }
+  }
+}

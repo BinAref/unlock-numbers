@@ -38,6 +38,27 @@ class ArtDirection {
   Color color(String key) => _parse(_values['colors'][key]);
   Color pigment(int i) => _parse(_values['tileColors'][i]);
   String image(String key) => _values['assets'][key];
+  Rect sceneRect(String scene, String region) {
+    final v = _values['scenes'][scene]['boxes'][region] as List;
+    return Rect.fromLTRB(
+      v[0].toDouble(),
+      v[1].toDouble(),
+      v[2].toDouble(),
+      v[3].toDouble(),
+    );
+  }
+
+  Size sceneSize(String scene) {
+    final v = _values['scenes'][scene]['size'] as List;
+    return Size(v[0].toDouble(), v[1].toDouble());
+  }
+
+  late final ColorFilter illumination = ColorFilter.matrix(
+    (_values['illumination'] as List)
+        .cast<num>()
+        .map((v) => v.toDouble())
+        .toList(),
+  );
   String boardFrame(int size) {
     final frames = _values['boardFrames'] as List;
     return image(frames[(size - 2).clamp(0, frames.length - 1)]);
@@ -91,6 +112,9 @@ class Catalog {
   static Future<Catalog> load() async {
     final r = await readJson('assets/config/registry.json'),
         base = await readJson(r['appearance']);
+    final artwork = await readJson(r['scenes']);
+    base['scenes'] = artwork['scenes'];
+    base['assets'] = <String, dynamic>{...base['assets'], ...artwork['art']};
     final langs = <String, Texts>{}, themes = <String, ArtDirection>{};
     for (final e in r['locales']) {
       langs[e['id']] = Texts(

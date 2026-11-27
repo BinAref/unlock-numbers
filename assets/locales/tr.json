@@ -42,7 +42,7 @@
   "privacy": "Gizlilik",
   "privacyText": "Bu sürüm adınızı ve ilerlemenizi cihazınıza kaydeder. Satın alma ve reklamlar yerel olarak canlandırılır.",
   "about": "Oyun hakkında",
-  "aboutText": "BinAref tarafından bir bulmaca macerası · Sürüm 1.0.0",
+  "aboutText": "BinAref tarafından bir bulmaca macerası · Sürüm 1.3.0",
   "wallet": "Bakiye: {n} altın",
   "price": "{price} SAR",
   "demoStore": "Altın paketleri · Deneme satın alımı",
@@ -111,5 +111,10 @@
   "g6": "Kapıyı açın",
   "d6": "Tahtayı ve tepsiyi boşaltın. İlk bölüm zaferinizde {n} altın kazanın.",
   "levelLocked": "Bölüm {n} kilitli",
-  "stars": "Üç yıldızdan {n}"
+  "stars": "Üç yıldızdan {n}",
+  "mapPrevious": "Önceki bölümler",
+  "mapNext": "Sonraki bölümler",
+  "tab-coins": "Altın",
+  "tab-offers": "Teklifler",
+  "tab-bundles": "Paketler"
 }

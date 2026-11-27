@@ -7,6 +7,7 @@ import '../game/solver.dart';
 import 'components.dart';
 import 'realm.dart';
 import 'tile.dart';
+import 'reference_scene.dart';
 import 'celebration.dart';
 
 class GamePage extends StatefulWidget {
@@ -402,217 +403,200 @@ class GamePageState extends State<GamePage> with WidgetsBindingObserver {
         count = l.route.length,
         removed = count - s.cells.where((v) => v > 0).length;
     final n = l.size;
-    return Scene(
-      full: true,
-      child: LayoutBuilder(
-        builder: (c, b) {
-          final width = math.min(b.maxWidth - 20, 490.0).toDouble();
-          final side = math
-              .min(
-                math.min(width, n * a.metric('tileMax') + 16),
-                math.max(160, b.maxHeight - 238),
-              )
-              .toDouble();
-          final control = Container(
-            decoration: BoxDecoration(
-              image: DecorationImage(
-                image: AssetImage(a.image('plaque')),
-                fit: BoxFit.fill,
-              ),
-            ),
-            padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+    final scene = 'game${n.clamp(2, 7)}';
+    final account = realm.store.account;
+    final rating = realm.run ? 0 : account.cleared[l.number.toString()] ?? 0;
+    return ReferenceScene(
+      scene,
+      (layout) => [
+        layout.label(
+          'title',
+          tr(realm.run ? 'challengeStage' : 'stage', {'n': l.number}),
+        ),
+        layout.place(
+          'stars',
+          Semantics(
+            label: tr('stars', {'n': rating}),
             child: Row(
+              textDirection: TextDirection.ltr,
               children: [
-                IconButton(
-                  tooltip: tr('pause'),
-                  onPressed: moving ? null : pause,
-                  icon: const Art('pause', width: 33, height: 33),
-                ),
+                for (var i = 0; i < 3; i++)
+                  Expanded(
+                    child: ClipRect(
+                      child: OverflowBox(
+                        alignment: Alignment(i - 1.0, 0),
+                        minWidth: layout.rect('stars').width,
+                        maxWidth: layout.rect('stars').width,
+                        child: ColorFiltered(
+                          colorFilter: ColorFilter.mode(
+                            i < rating
+                                ? a.color('transparent')
+                                : a.color('deep').withValues(alpha: .62),
+                            BlendMode.srcATop,
+                          ),
+                          child: SceneArt('$scene-stars'),
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ),
+        Positioned.fromRect(
+          rect: layout.rect('coins').inflate(layout.rect('coins').height * .16),
+          child: InsetPanel(
+            radius: 16,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 2),
+              child: PlateText(tr.number(account.coins)),
+            ),
+          ),
+        ),
+        layout.place(
+          'wallet',
+          SceneAction(
+            tr('wallet', {'n': account.coins}),
+            moving ? null : () => realm.go(Screen.shop),
+          ),
+        ),
+        layout.place('pause', SceneAction(tr('pause'), moving ? null : pause)),
+        layout.place(
+          'tools',
+          Row(
+            textDirection: TextDirection.ltr,
+            children: [
+              for (final tool in ['swap', 'slot', 'hint', 'guide'])
                 Expanded(
-                  child: Text(
-                    tr(realm.run ? 'challengeStage' : 'stage', {'n': l.number}),
-                    textAlign: TextAlign.center,
-                    style: const TextStyle(
-                      fontSize: 21,
-                      fontWeight: FontWeight.bold,
+                  child: Builder(
+                    builder: (context) {
+                      final label = tr(
+                        tool == 'swap' && swapping ? 'cancel' : tool,
+                      );
+                      final enabled =
+                          !moving &&
+                          !(tool == 'slot' && s.capacity == 6) &&
+                          !(tool == 'swap' && (s.swapped || s.tray.length < 2));
+                      return SceneAction(
+                        label,
+                        enabled
+                            ? () async {
+                                if (tool == 'guide') {
+                                  await menu(
+                                    tr('rules'),
+                                    tr('d2') + '\n\n' + tr('playRule'),
+                                    [(id: 'resume', label: tr('resume'))],
+                                  );
+                                } else {
+                                  await assist(tool);
+                                }
+                              }
+                            : null,
+                        child: Opacity(
+                          opacity: enabled ? 1 : .68,
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 2),
+                            child: Column(
+                              children: [
+                                Expanded(
+                                  flex: 3,
+                                  child: SceneArt(
+                                    tool == 'guide' ? 'guide' : 'assist-$tool',
+                                    fit: BoxFit.contain,
+                                  ),
+                                ),
+                                Expanded(
+                                  child: Stack(
+                                    fit: StackFit.expand,
+                                    children: [
+                                      const SceneArt('plaque'),
+                                      FractionallySizedBox(
+                                        widthFactor: .75,
+                                        heightFactor: .84,
+                                        child: PlateText(label),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                ),
+            ],
+          ),
+        ),
+        layout.place(
+          'rack',
+          Row(
+            textDirection: TextDirection.ltr,
+            children: [
+              for (var i = 0; i < s.capacity; i++)
+                Expanded(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 1),
+                    child: Semantics(
+                      label: tr('traySlot', {'n': i + 1}),
+                      child: GestureDetector(
+                        onTap: swapping && i < tray.length
+                            ? () => swapAt(i)
+                            : null,
+                        child: Stack(
+                          key: rackKeys.putIfAbsent(i, GlobalKey.new),
+                          fit: StackFit.expand,
+                          children: [
+                            const SceneArt('slotWell'),
+                            if (i < tray.length)
+                              Padding(
+                                padding: const EdgeInsets.all(2),
+                                child: NumberTile(
+                                  l,
+                                  tray[i],
+                                  highlight:
+                                      flashing.contains(tray[i]) || first == i,
+                                ),
+                              ),
+                          ],
+                        ),
+                      ),
                     ),
                   ),
                 ),
-                const SizedBox(width: 84, height: 38, child: Wallet()),
-              ],
+            ],
+          ),
+        ),
+        layout.place(
+          'board',
+          ClipRRect(
+            key: const ValueKey('boardAperture'),
+            borderRadius: BorderRadius.circular(
+              layout.rect('board').shortestSide * .037,
             ),
-          );
-          final rackWidth = math.min(width, 370.0).toDouble();
-          return Align(
-            alignment: Alignment.center,
-            child: SizedBox(
-              width: width,
-              child: Column(
-                children: [
-                  const SizedBox(height: 6),
-                  control,
-                  const SizedBox(height: 6),
-                  Row(
-                    children: [
-                      for (final item in ['hint', 'slot', 'swap'])
-                        Expanded(
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 2),
-                            child: GameButton(
-                              tr(item == 'swap' && swapping ? 'cancel' : item),
-                              moving ||
-                                      (item == 'slot' && s.capacity == 6) ||
-                                      (item == 'swap' &&
-                                          (s.swapped || s.tray.length < 2))
-                                  ? null
-                                  : () => assist(item),
-                              art: 'assist-$item',
-                            ),
-                          ),
-                        ),
-                    ],
-                  ),
-                  Expanded(
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.end,
-                      children: [
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 10,
-                            vertical: 3,
-                          ),
-                          decoration: BoxDecoration(
-                            color: a.color('veil'),
-                            borderRadius: BorderRadius.circular(10),
-                          ),
-                          child: Text(
-                            tr(
-                              swapping
-                                  ? 'pickTwo'
-                                  : hint != null
-                                  ? 'hintReady'
-                                  : 'playRule',
-                            ),
-                            textAlign: TextAlign.center,
-                            style: const TextStyle(fontSize: 12),
-                          ),
-                        ),
-                        const SizedBox(height: 5),
-                        SizedBox(
-                          width: rackWidth,
-                          height: math.min(76, rackWidth / 4.8),
-                          child: DecoratedBox(
-                            decoration: BoxDecoration(
-                              image: DecorationImage(
-                                image: AssetImage(a.image('trayFrame')),
-                                fit: BoxFit.fill,
-                              ),
-                            ),
-                            child: Padding(
-                              padding: EdgeInsets.fromLTRB(
-                                rackWidth * .075,
-                                13,
-                                rackWidth * .075,
-                                7,
-                              ),
+            child: Center(
+              child: AspectRatio(
+                aspectRatio: 1,
+                child: LayoutBuilder(
+                  builder: (c, b) {
+                    final gap = math.min(b.maxWidth / n * .045, 3.0);
+                    return Directionality(
+                      textDirection: TextDirection.ltr,
+                      child: Column(
+                        children: [
+                          for (var row = 0; row < n; row++)
+                            Expanded(
                               child: Row(
-                                textDirection: TextDirection.ltr,
-                                children: List.generate(s.capacity, (i) {
-                                  final id = i < tray.length ? tray[i] : null;
-                                  return Expanded(
-                                    child: Padding(
-                                      padding: const EdgeInsets.symmetric(
-                                        horizontal: 2,
-                                      ),
-                                      child: Semantics(
-                                        label: tr('traySlot', {'n': i + 1}),
-                                        child: GestureDetector(
-                                          onTap: swapping && id != null
-                                              ? () => swapAt(i)
-                                              : null,
-                                          child: Container(
-                                            key: rackKeys.putIfAbsent(
-                                              i,
-                                              GlobalKey.new,
-                                            ),
-                                            decoration: BoxDecoration(
-                                              image: DecorationImage(
-                                                image: AssetImage(
-                                                  a.image('slotWell'),
-                                                ),
-                                                fit: BoxFit.fill,
-                                              ),
-                                            ),
-                                            child: id == null
-                                                ? null
-                                                : NumberTile(
-                                                    l,
-                                                    id,
-                                                    highlight:
-                                                        flashing.contains(id) ||
-                                                        first == i,
-                                                  ),
-                                          ),
-                                        ),
-                                      ),
-                                    ),
-                                  );
-                                }),
-                              ),
-                            ),
-                          ),
-                        ),
-                        const SizedBox(height: 9),
-                        Flexible(
-                          child: Center(
-                            heightFactor: 1,
-                            child: ConstrainedBox(
-                              constraints: BoxConstraints(
-                                maxWidth: side,
-                                maxHeight: side,
-                              ),
-                              child: AspectRatio(
-                                aspectRatio: 1,
-                                child: DecoratedBox(
-                                  decoration: BoxDecoration(
-                                    image: DecorationImage(
-                                      image: AssetImage(a.boardFrame(n)),
-                                      fit: BoxFit.fill,
-                                      scale: 3,
-                                      centerSlice: const Rect.fromLTRB(
-                                        25,
-                                        78,
-                                        156,
-                                        188,
-                                      ),
-                                    ),
-                                  ),
-                                  child: Padding(
-                                    padding: const EdgeInsets.fromLTRB(
-                                      17,
-                                      25,
-                                      18,
-                                      10,
-                                    ),
-                                    child: Directionality(
-                                      textDirection: TextDirection.ltr,
-                                      child: ColoredBox(
-                                        color: a.color('deep'),
-                                        child: GridView.builder(
-                                          physics:
-                                              const NeverScrollableScrollPhysics(),
-                                          padding: EdgeInsets.zero,
-                                          itemCount: n * n,
-                                          gridDelegate:
-                                              SliverGridDelegateWithFixedCrossAxisCount(
-                                                crossAxisCount: n,
-                                                crossAxisSpacing: n >= 7
-                                                    ? 2
-                                                    : 4,
-                                                mainAxisSpacing: n >= 7 ? 2 : 4,
-                                              ),
-                                          itemBuilder: (c, i) {
-                                            final flag = s.cells[i];
+                                children: [
+                                  for (var col = 0; col < n; col++)
+                                    Expanded(
+                                      child: Padding(
+                                        padding: EdgeInsets.all(gap / 2),
+                                        child: Builder(
+                                          builder: (context) {
+                                            final i = row * n + col,
+                                                flag = s.cells[i];
                                             return Semantics(
                                               label: flag == 0
                                                   ? tr('empty')
@@ -631,19 +615,10 @@ class GamePageState extends State<GamePage> with WidgetsBindingObserver {
                                                         !swapping
                                                     ? () => take(i)
                                                     : null,
-                                                child: Container(
+                                                child: SizedBox.expand(
                                                   key: boardKeys.putIfAbsent(
                                                     i,
                                                     GlobalKey.new,
-                                                  ),
-                                                  decoration: BoxDecoration(
-                                                    color: a.color('deep'),
-                                                    borderRadius:
-                                                        BorderRadius.circular(
-                                                          a.metric(
-                                                            'tileRadius',
-                                                          ),
-                                                        ),
                                                   ),
                                                   child: flag == 0
                                                       ? null
@@ -661,34 +636,30 @@ class GamePageState extends State<GamePage> with WidgetsBindingObserver {
                                         ),
                                       ),
                                     ),
-                                  ),
-                                ),
+                                ],
                               ),
                             ),
-                          ),
-                        ),
-                        Padding(
-                          padding: const EdgeInsets.only(top: 3, bottom: 4),
-                          child: Text(
-                            tr('progress', {'n': removed, 'total': count}),
-                            style: TextStyle(
-                              fontSize: 11,
-                              color: a.color('light'),
-                              shadows: [
-                                Shadow(color: a.color('deep'), blurRadius: 3),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
+                        ],
+                      ),
+                    );
+                  },
+                ),
               ),
             ),
-          );
-        },
-      ),
+          ),
+        ),
+        layout.label(
+          'progress',
+          tr(
+            swapping
+                ? 'pickTwo'
+                : hint != null
+                ? 'hintReady'
+                : 'progress',
+            {'n': removed, 'total': count},
+          ),
+        ),
+      ],
     );
   }
 }

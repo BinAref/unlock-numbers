@@ -42,7 +42,7 @@
   "privacy": "Privacy",
   "privacyText": "This edition keeps your name and progress on your device. Purchases and ads are simulated locally.",
   "about": "About the game",
-  "aboutText": "A puzzle adventure by BinAref · Version 1.0.0",
+  "aboutText": "A puzzle adventure by BinAref · Version 1.3.0",
   "wallet": "Balance of {n} gold coins",
   "price": "SAR {price}",
   "demoStore": "Gold coin packs · Demo purchases",
@@ -111,5 +111,10 @@
   "g6": "Open the gate",
   "d6": "Clear both the board and the tray. A first clear earns {n} coins.",
   "levelLocked": "Level {n} locked",
-  "stars": "{n} of three stars"
+  "stars": "{n} of three stars",
+  "mapPrevious": "Earlier levels",
+  "mapNext": "Later levels",
+  "tab-coins": "Coins",
+  "tab-offers": "Offers",
+  "tab-bundles": "Bundles"
 }

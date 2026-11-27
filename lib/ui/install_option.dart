@@ -3,7 +3,8 @@ import '../services/install.dart';
 import 'realm.dart';
 
 class InstallOption extends StatefulWidget {
-  const InstallOption({super.key});
+  final bool compact;
+  const InstallOption({super.key, this.compact = false});
   @override
   State<InstallOption> createState() => _InstallOptionState();
 }
@@ -37,6 +38,12 @@ class _InstallOptionState extends State<InstallOption> {
   @override
   Widget build(BuildContext context) {
     if (!canOfferInstall) return const SizedBox.shrink();
+    if (widget.compact)
+      return TextButton.icon(
+        onPressed: _busy ? null : _install,
+        icon: const Icon(Icons.install_mobile_outlined, size: 15),
+        label: FittedBox(child: Text(Realm.of(context).tr('installGame'))),
+      );
     return ListTile(
       leading: const Icon(Icons.install_mobile_outlined),
       title: Text(Realm.of(context).tr('installGame')),

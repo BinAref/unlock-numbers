@@ -32,6 +32,7 @@
   "modes": {"endless": {"enabled": true}},
   "defaultTheme": "night",
   "appearance": "assets/themes/kingdom.json",
+  "scenes": "assets/config/scenes.json",
   "economy": "assets/config/economy.json",
   "audio": "assets/config/audio.json"
 }

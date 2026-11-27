@@ -1,6 +1,8 @@
 {
   "brightness": "dark",
   "colors": {
+    "enamelTop": "19375d",
+    "enamelBottom": "101e38",
     "base": "171d25",
     "panel": "252c33",
     "panelEnd": "1a222c",
@@ -23,12 +25,12 @@
     "light": "fff1d9"
   },
   "tileColors": [
-    "537e9c",
-    "897397",
-    "5d9282",
-    "b18b62",
-    "ad797e",
-    "528d98"
+    "047ef1",
+    "8b21d7",
+    "3baf15",
+    "ed9616",
+    "dd2442",
+    "05a9c1"
   ],
   "assets": {
     "logo": "assets/art/title.webp",
@@ -73,7 +75,14 @@
     "pref-about": "assets/art/pref-about.webp",
     "pref-privacy": "assets/art/pref-privacy.webp"
   },
-  "boardFrames": ["boardFrame","board3","board4","board5","board6","board7"],
+  "boardFrames": [
+    "boardFrame",
+    "board3",
+    "board4",
+    "board5",
+    "board6",
+    "board7"
+  ],
   "metrics": {
     "maxWidth": 1140,
     "sceneWidthRatio": 0.65,
@@ -88,5 +97,27 @@
     "pick": 210,
     "match": 165,
     "ambient": 8000
-  }
+  },
+  "illumination": [
+    1,
+    0,
+    0,
+    0,
+    0,
+    0,
+    1,
+    0,
+    0,
+    0,
+    0,
+    0,
+    1,
+    0,
+    0,
+    0,
+    0,
+    0,
+    1,
+    0
+  ]
 }

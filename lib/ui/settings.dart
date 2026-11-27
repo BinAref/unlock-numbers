@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'realm.dart';
 import 'components.dart';
+import 'reference_scene.dart';
 import 'install_option.dart';
 
 Future<void> editProfile(BuildContext c) async {
@@ -34,83 +35,105 @@ class SettingsPage extends StatelessWidget {
   @override
   Widget build(BuildContext c) {
     final r = Realm.of(c), s = r.store, a = s.account;
-    return PageFrame(
-      'settings',
-      Container(
-        decoration: frame(r.art),
-        padding: const EdgeInsets.symmetric(vertical: 6),
-        child: Column(
-          children: [
-            const InstallOption(),
-            for (final key in ['music', 'sound', 'vibrate', 'reduce'])
-              SwitchListTile(
-                secondary: key == 'reduce'
-                    ? const Icon(Icons.motion_photos_off_outlined)
-                    : Art('pref-$key', width: 32, height: 34),
-                title: Text(r.tr(key)),
-                value: a.prefs[key]!,
-                onChanged: (v) => s.edit((d) => d.prefs[key] = v),
-              ),
-            ListTile(
-              leading: const Art('pref-language', width: 32, height: 32),
-              title: Text(r.tr('language')),
-              trailing: Text(
-                s.catalog.localeOptions.firstWhere((e) => e.id == a.lang).label,
-              ),
-              onTap: () => choose(
-                c,
-                r.tr('language'),
-                s.catalog.localeOptions.toList(),
-                a.lang,
-                locale: true,
-              ),
+    void activate(String key) {
+      if (key == 'profile') {
+        editProfile(c);
+        return;
+      }
+      if (key == 'help') {
+        r.go(Screen.guide);
+        return;
+      }
+      if (key == 'language' || key == 'theme') {
+        final locale = key == 'language';
+        choose(
+          c,
+          r.tr(key),
+          (locale ? s.catalog.localeOptions : s.catalog.themeOptions).toList(),
+          locale ? a.lang : a.theme,
+          locale: locale,
+        );
+        return;
+      }
+      showDialog<void>(
+        context: c,
+        builder: (ctx) => AlertDialog(
+          title: Text(r.tr(key)),
+          content: Text(r.tr('${key}Text')),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx),
+              child: Text(r.tr('close')),
             ),
-            ListTile(
-              leading: const Art('pref-theme', width: 32, height: 32),
-              title: Text(r.tr('theme')),
-              trailing: Text(
-                r.tr(
-                  s.catalog.themeOptions
-                      .firstWhere((e) => e.id == a.theme)
-                      .label,
-                ),
-              ),
-              onTap: () => choose(
-                c,
-                r.tr('theme'),
-                s.catalog.themeOptions.toList(),
-                a.theme,
-              ),
-            ),
-            for (final key in ['profile', 'help', 'about', 'privacy'])
-              ListTile(
-                leading: Art('pref-$key', width: 32, height: 32),
-                title: Text(r.tr(key)),
-                onTap: () {
-                  if (key == 'profile') {
-                    editProfile(c);
-                  } else if (key == 'help') {
-                    r.go(Screen.guide);
-                  } else {
-                    showDialog<void>(
-                      context: c,
-                      builder: (ctx) => AlertDialog(
-                        title: Text(r.tr(key)),
-                        content: Text(r.tr('${key}Text')),
-                        actions: [
-                          TextButton(
-                            onPressed: () => Navigator.pop(ctx),
-                            child: Text(r.tr('close')),
-                          ),
-                        ],
-                      ),
-                    );
-                  }
-                },
-              ),
           ],
         ),
-      ),
+      );
+    }
+
+    return ReferenceScene(
+      'settings',
+      (l) => [
+        l.label('title', r.tr('settings'), gold: true),
+        for (final key in ['music', 'sound', 'vibrate']) ...[
+          l.sprite(key, 'settings-$key'),
+          l.label('${key}Label', r.tr(key)),
+          l.sprite('${key}Switch', a.prefs[key]! ? 'switch-on' : 'switch-off'),
+          l.place(
+            key,
+            Semantics(
+              label: r.tr(key),
+              toggled: a.prefs[key],
+              onTap: () => s.edit((d) => d.prefs[key] = !d.prefs[key]!),
+              child: ExcludeSemantics(
+                child: InkWell(
+                  onTap: () => s.edit((d) => d.prefs[key] = !d.prefs[key]!),
+                ),
+              ),
+            ),
+          ),
+        ],
+        for (final key in [
+          'profile',
+          'language',
+          'theme',
+          'help',
+          'about',
+          'privacy',
+        ]) ...[
+          l.sprite(key, 'settings-$key'),
+          l.place(
+            key,
+            SceneAction(
+              r.tr(key),
+              () => activate(key),
+              child: l.caption(key, '${key}Label', r.tr(key)),
+            ),
+          ),
+        ],
+        l.place(
+          'extra',
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+            children: [
+              Flexible(
+                child: TextButton.icon(
+                  onPressed: () =>
+                      s.edit((d) => d.prefs['reduce'] = !d.prefs['reduce']!),
+                  icon: Icon(
+                    a.prefs['reduce']!
+                        ? Icons.check_circle
+                        : Icons.motion_photos_off_outlined,
+                    size: 15,
+                  ),
+                  label: FittedBox(child: Text(r.tr('reduce'))),
+                ),
+              ),
+              const Flexible(child: InstallOption(compact: true)),
+            ],
+          ),
+        ),
+        l.place('home', homeMedallion(c)),
+      ],
     );
   }
 }

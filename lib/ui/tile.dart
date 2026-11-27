@@ -39,81 +39,62 @@ class NumberTile extends StatelessWidget {
   @override
   Widget build(BuildContext c) {
     final r = Realm.of(c), a = r.art, base = a.pigment(level.pigment(id));
-    final surface = locked ? Color.lerp(base, a.color('deep'), .56)! : base;
+    final ink = locked ? Color.lerp(base, a.color('deep'), .48)! : base;
     return LayoutBuilder(
-      builder: (c, b) {
-        final side = b.biggest.shortestSide;
-        return AnimatedContainer(
-          duration: r.store.account.prefs['reduce']!
-              ? Duration.zero
-              : a.motion('match'),
-          decoration: BoxDecoration(
-            image: DecorationImage(
-              image: AssetImage(a.image('tileShell')),
-              fit: BoxFit.fill,
-              colorFilter: ColorFilter.mode(surface, BlendMode.color),
-              opacity: locked ? .55 : .64,
-            ),
-            borderRadius: BorderRadius.circular(
-              (side * .19).clamp(2.0, a.metric('tileRadius')),
-            ),
-            gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [
-                Color.lerp(surface, a.color('light'), locked ? .07 : .17)!,
-                surface,
-                Color.lerp(surface, a.color('deep'), .25)!,
-              ],
-            ),
-            border: Border.all(
-              color: highlight
-                  ? a.color('highlight')
-                  : Color.lerp(surface, a.color('light'), locked ? .18 : .42)!,
-              width: highlight ? 3 : 1,
-            ),
-            boxShadow: [
-              BoxShadow(
-                color: highlight ? a.color('goldDark') : a.color('shadow'),
-                blurRadius: highlight ? 8 : 2,
-                offset: const Offset(0, 2),
-              ),
-            ],
-          ),
+      builder: (context, bounds) {
+        final side = bounds.biggest.shortestSide;
+        final radius = BorderRadius.circular(side * .18);
+        return ClipRRect(
+          borderRadius: radius,
           child: Stack(
-            alignment: Alignment.center,
+            fit: StackFit.expand,
             children: [
+              CubeSurface(ink),
               if (showArrows && level.arrows != null)
-                for (final dir in TileDirection.read(level.arrows![id]))
-                  Align(
-                    alignment: Alignment(dir.col * .98, dir.row * .98),
-                    child: RotatedBox(
-                      quarterTurns: dir.index,
-                      child: CustomPaint(
-                        size: Size(side * .22, side * .15),
-                        painter: _Arrowhead(
-                          a.color(locked ? 'muted' : 'goldLight'),
-                        ),
-                      ),
-                    ),
+                CustomPaint(
+                  painter: EnamelArrows(
+                    level.arrows![id],
+                    a.color('deep'),
+                    Color.lerp(ink, a.color('light'), locked ? .59 : .88)!,
                   ),
-              Text(
-                r.tr.number(level.digit(id)),
-                style: TextStyle(
-                  fontSize: side * .5,
-                  height: 1,
-                  fontWeight: FontWeight.w700,
-                  color: a.color(locked ? 'muted' : 'light'),
+                ),
+              Center(
+                child: Text(
+                  r.tr.number(level.digit(id)),
+                  textScaler: TextScaler.noScaling,
+                  style: TextStyle(
+                    color: a.color(locked ? 'muted' : 'light'),
+                    fontSize: side * .50,
+                    height: 1,
+                    fontWeight: FontWeight.w900,
+                    shadows: [
+                      Shadow(
+                        color: a.color('deep'),
+                        offset: Offset(0, side * .013),
+                        blurRadius: side * .025,
+                      ),
+                    ],
+                  ),
                 ),
               ),
               if (locked)
-                PositionedDirectional(
-                  end: side * .08,
-                  bottom: side * .07,
+                Align(
+                  alignment: const Alignment(.60, .67),
                   child: Icon(
                     Icons.lock_rounded,
-                    size: (side * .22).clamp(8, 16),
-                    color: a.color('muted'),
+                    size: side * .19,
+                    color: a.color('light'),
+                    shadows: [Shadow(color: a.color('deep'), blurRadius: 3)],
+                  ),
+                ),
+              if (highlight)
+                DecoratedBox(
+                  decoration: BoxDecoration(
+                    borderRadius: radius,
+                    border: Border.all(
+                      color: a.color('highlight'),
+                      width: (side * .055).clamp(1.7, 4),
+                    ),
                   ),
                 ),
             ],
@@ -124,19 +105,79 @@ class NumberTile extends StatelessWidget {
   }
 }
 
-class _Arrowhead extends CustomPainter {
-  final Color color;
-  const _Arrowhead(this.color);
+/// The same unlettered cube from the component sheet is used for all pigments.
+class CubeSurface extends StatelessWidget {
+  final Color pigment;
+  const CubeSurface(this.pigment, {super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final a = Realm.of(context).art;
+    return ColorFiltered(
+      colorFilter: ColorFilter.matrix([
+        for (final channel in [pigment.r, pigment.g, pigment.b]) ...[
+          .22,
+          .73,
+          .15,
+          0,
+          145 * channel - 18,
+        ],
+        0,
+        0,
+        0,
+        1,
+        0,
+      ]),
+      child: Image.asset(
+        a.image('tileShell'),
+        fit: BoxFit.fill,
+        excludeFromSemantics: true,
+      ),
+    );
+  }
+}
+
+/// A recessed chevron is cut into the enamel on the corresponding physical side.
+class EnamelArrows extends CustomPainter {
+  final int mask;
+  final Color shadow, lip;
+  const EnamelArrows(this.mask, this.shadow, this.lip);
+
   @override
   void paint(Canvas canvas, Size size) {
-    final path = Path()
-      ..moveTo(size.width / 2, 0)
-      ..lineTo(size.width, size.height)
-      ..lineTo(0, size.height)
-      ..close();
-    canvas.drawPath(path, Paint()..color = color);
+    final side = size.shortestSide;
+    if (side <= 0) return;
+    for (final dir in TileDirection.read(mask)) {
+      canvas.save();
+      canvas.translate(size.width / 2, size.height / 2);
+      canvas.rotate(dir.index * 1.5707963267948966);
+      canvas.scale(side, side);
+      final cut = Path()
+        ..moveTo(-.098, -.274)
+        ..lineTo(0, -.383)
+        ..lineTo(.098, -.274)
+        ..lineTo(.045, -.274)
+        ..lineTo(0, -.319)
+        ..lineTo(-.045, -.274)
+        ..close();
+      canvas.drawPath(cut.shift(const Offset(0, .014)), Paint()..color = lip);
+      canvas.drawPath(cut, Paint()..color = shadow);
+      final ridge = Path()
+        ..moveTo(-.08, -.283)
+        ..lineTo(0, -.368)
+        ..lineTo(.08, -.283);
+      canvas.drawPath(
+        ridge,
+        Paint()
+          ..color = lip
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = .009,
+      );
+      canvas.restore();
+    }
   }
 
   @override
-  bool shouldRepaint(_Arrowhead oldDelegate) => color != oldDelegate.color;
+  bool shouldRepaint(EnamelArrows old) =>
+      old.mask != mask || old.shadow != shadow || old.lip != lip;
 }

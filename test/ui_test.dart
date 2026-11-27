@@ -155,6 +155,29 @@ void main() {
           find.byType(NumberTile),
           findsNWidgets(s.account.campaign!.level.route.length),
         );
+        final aperture = tester.getRect(
+          find.byKey(const ValueKey('boardAperture')),
+        );
+        final level = s.account.campaign!.level;
+        for (final element in find.byType(NumberTile).evaluate()) {
+          final tile = element.widget as NumberTile;
+          final tileFinder = find.byWidget(tile);
+          final rect = tester.getRect(tileFinder);
+          expect(rect.width, closeTo(rect.height, .02));
+          expect(aperture.intersect(rect), rect);
+          final engraving = find.descendant(
+            of: tileFinder,
+            matching: find.byWidgetPredicate(
+              (widget) =>
+                  widget is CustomPaint && widget.painter is EnamelArrows,
+            ),
+          );
+          expect(
+            (tester.widget<CustomPaint>(engraving).painter as EnamelArrows)
+                .mask,
+            level.arrows![tile.id],
+          );
+        }
         expect(tester.takeException(), null);
       }
     }

@@ -48,10 +48,10 @@ class _ChallengeGateState extends State<ChallengeGate>
   Widget build(BuildContext context) {
     final r = Realm.of(context), a = r.art;
     final opening = Align(
-      alignment: Alignment.bottomCenter,
+      alignment: const Alignment(0, .62),
       child: FractionallySizedBox(
-        widthFactor: .279,
-        heightFactor: .52,
+        widthFactor: .49,
+        heightFactor: .76,
         child: CustomPaint(
           painter: _GateLight(
             glow,
