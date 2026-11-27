@@ -38,6 +38,11 @@ class ArtDirection {
   Color color(String key) => _parse(_values['colors'][key]);
   Color pigment(int i) => _parse(_values['tileColors'][i]);
   String image(String key) => _values['assets'][key];
+  String boardFrame(int size) {
+    final frames = _values['boardFrames'] as List;
+    return image(frames[(size - 2).clamp(0, frames.length - 1)]);
+  }
+
   double metric(String key) => (_values['metrics'][key] as num).toDouble();
   Duration motion(String key) => Duration(milliseconds: _values['motion'][key]);
   ThemeData material() {

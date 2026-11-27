@@ -40,7 +40,7 @@ class ShopPage extends StatelessWidget {
                         padding: const EdgeInsets.all(9),
                         child: Column(
                           children: [
-                            const Art('shop', height: 51),
+                            Art(p['art'], height: 51),
                             Text(
                               r.tr.number(p['amount']),
                               style: const TextStyle(
@@ -207,7 +207,7 @@ class _MapPageState extends State<MapPage> {
             AnimatedBuilder(
               animation: controller!,
               builder: (c, _) => Image.asset(
-                r.art.image('scene'),
+                r.art.image('mapScene'),
                 fit: BoxFit.cover,
                 alignment: Alignment(
                   0,
@@ -259,37 +259,47 @@ class _MapPageState extends State<MapPage> {
                               },
                         child: Container(
                           width: 84,
-                          height: 53,
-                          decoration: frame(
-                            r.art,
-                            gold: n == a.next,
-                            fill: r.art.color(
-                              n == a.next ? 'goldDark' : 'panel',
+                          height: 67,
+                          decoration: BoxDecoration(
+                            image: DecorationImage(
+                              image: AssetImage(
+                                r.art.image(locked ? 'mapLock' : 'levelMedal'),
+                              ),
+                              fit: BoxFit.fill,
                             ),
                           ),
-                          child: Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Text(
-                                r.tr.number(n),
-                                style: TextStyle(
-                                  fontSize: 17,
-                                  fontWeight: FontWeight.bold,
-                                  color: r.art.color(
-                                    n == a.next ? 'ink' : 'text',
+                          child: locked
+                              ? Align(
+                                  alignment: const Alignment(0, .76),
+                                  child: Text(
+                                    r.tr.number(n),
+                                    style: TextStyle(
+                                      color: r.art.color('light'),
+                                      fontSize: 13,
+                                      fontWeight: FontWeight.bold,
+                                      shadows: [
+                                        Shadow(
+                                          color: r.art.color('deep'),
+                                          blurRadius: 3,
+                                        ),
+                                      ],
+                                    ),
                                   ),
-                                ),
-                              ),
-                              if (locked)
-                                Icon(
-                                  Icons.lock_outline,
-                                  size: 12,
-                                  color: r.art.color('muted'),
                                 )
-                              else
-                                Stars(a.cleared[n.toString()] ?? 0),
-                            ],
-                          ),
+                              : Column(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    Text(
+                                      r.tr.number(n),
+                                      style: TextStyle(
+                                        fontSize: 17,
+                                        fontWeight: FontWeight.bold,
+                                        color: r.art.color('light'),
+                                      ),
+                                    ),
+                                    Stars(a.cleared[n.toString()] ?? 0),
+                                  ],
+                                ),
                         ),
                       ),
                     ),

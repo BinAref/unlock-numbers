@@ -48,6 +48,12 @@ class NumberTile extends StatelessWidget {
               ? Duration.zero
               : a.motion('match'),
           decoration: BoxDecoration(
+            image: DecorationImage(
+              image: AssetImage(a.image('tileShell')),
+              fit: BoxFit.fill,
+              colorFilter: ColorFilter.mode(surface, BlendMode.color),
+              opacity: locked ? .55 : .64,
+            ),
             borderRadius: BorderRadius.circular(a.metric('tileRadius')),
             gradient: LinearGradient(
               begin: Alignment.topLeft,

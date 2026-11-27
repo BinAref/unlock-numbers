@@ -34,12 +34,6 @@ class SettingsPage extends StatelessWidget {
   @override
   Widget build(BuildContext c) {
     final r = Realm.of(c), s = r.store, a = s.account;
-    final icons = {
-      'music': Icons.music_note_outlined,
-      'sound': Icons.volume_up_outlined,
-      'vibrate': Icons.vibration,
-      'reduce': Icons.motion_photos_off_outlined,
-    };
     return PageFrame(
       'settings',
       Container(
@@ -48,15 +42,17 @@ class SettingsPage extends StatelessWidget {
         child: Column(
           children: [
             const InstallOption(),
-            for (final e in icons.entries)
+            for (final key in ['music', 'sound', 'vibrate', 'reduce'])
               SwitchListTile(
-                secondary: Icon(e.value),
-                title: Text(r.tr(e.key)),
-                value: a.prefs[e.key]!,
-                onChanged: (v) => s.edit((d) => d.prefs[e.key] = v),
+                secondary: key == 'reduce'
+                    ? const Icon(Icons.motion_photos_off_outlined)
+                    : Art('pref-$key', width: 32, height: 34),
+                title: Text(r.tr(key)),
+                value: a.prefs[key]!,
+                onChanged: (v) => s.edit((d) => d.prefs[key] = v),
               ),
             ListTile(
-              leading: const Icon(Icons.language),
+              leading: const Art('pref-language', width: 32, height: 32),
               title: Text(r.tr('language')),
               trailing: Text(
                 s.catalog.localeOptions.firstWhere((e) => e.id == a.lang).label,
@@ -70,7 +66,7 @@ class SettingsPage extends StatelessWidget {
               ),
             ),
             ListTile(
-              leading: const Icon(Icons.brightness_6_outlined),
+              leading: const Art('pref-theme', width: 32, height: 32),
               title: Text(r.tr('theme')),
               trailing: Text(
                 r.tr(
@@ -86,26 +82,21 @@ class SettingsPage extends StatelessWidget {
                 a.theme,
               ),
             ),
-            for (final e in [
-              ('profile', Icons.person_outline),
-              ('help', Icons.help_outline),
-              ('about', Icons.info_outline),
-              ('privacy', Icons.shield_outlined),
-            ])
+            for (final key in ['profile', 'help', 'about', 'privacy'])
               ListTile(
-                leading: Icon(e.$2),
-                title: Text(r.tr(e.$1)),
+                leading: Art('pref-$key', width: 32, height: 32),
+                title: Text(r.tr(key)),
                 onTap: () {
-                  if (e.$1 == 'profile') {
+                  if (key == 'profile') {
                     editProfile(c);
-                  } else if (e.$1 == 'help') {
+                  } else if (key == 'help') {
                     r.go(Screen.guide);
                   } else {
                     showDialog<void>(
                       context: c,
                       builder: (ctx) => AlertDialog(
-                        title: Text(r.tr(e.$1)),
-                        content: Text(r.tr('${e.$1}Text')),
+                        title: Text(r.tr(key)),
+                        content: Text(r.tr('${key}Text')),
                         actions: [
                           TextButton(
                             onPressed: () => Navigator.pop(ctx),

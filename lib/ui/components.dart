@@ -111,6 +111,7 @@ class Art extends StatelessWidget {
 class GameButton extends StatelessWidget {
   final String label;
   final IconData? icon;
+  final String? art;
   final VoidCallback? action;
   final bool primary;
   const GameButton(
@@ -118,6 +119,7 @@ class GameButton extends StatelessWidget {
     this.action, {
     super.key,
     this.icon,
+    this.art,
     this.primary = false,
   });
   @override
@@ -147,7 +149,10 @@ class GameButton extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            if (icon != null) ...[
+            if (art != null) ...[
+              Art(art!, width: 26, height: 26),
+              const SizedBox(width: 4),
+            ] else if (icon != null) ...[
               Icon(icon, size: 19),
               const SizedBox(width: 7),
             ],
@@ -319,32 +324,45 @@ class Wallet extends StatelessWidget {
   const Wallet({super.key});
   @override
   Widget build(BuildContext c) {
-    final r = Realm.of(c);
+    final r = Realm.of(c), value = r.store.account.coins;
+    void shop() => r.go(Screen.shop);
     return Semantics(
-      label: r.tr('wallet', {'n': r.store.account.coins}),
+      label: r.tr('wallet', {'n': value}),
       button: true,
-      child: InkWell(
-        borderRadius: BorderRadius.circular(24),
-        onTap: () => r.go(Screen.shop),
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-          decoration: frame(r.art),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(
-                Icons.monetization_on_rounded,
-                color: r.art.color('gold'),
-                size: 20,
+      onTap: shop,
+      child: ExcludeSemantics(
+        child: InkWell(
+          onTap: shop,
+          borderRadius: BorderRadius.circular(32),
+          child: Center(
+            child: AspectRatio(
+              aspectRatio: 277 / 103,
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  const Art('walletPlate'),
+                  Align(
+                    alignment: const Alignment(.07, 0),
+                    child: FractionallySizedBox(
+                      widthFactor: .39,
+                      heightFactor: .55,
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(
+                          r.tr.number(value),
+                          maxLines: 1,
+                          style: TextStyle(
+                            fontSize: 21,
+                            fontWeight: FontWeight.w800,
+                            color: r.art.color('light'),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
               ),
-              const SizedBox(width: 5),
-              Text(
-                r.tr.number(r.store.account.coins),
-                style: const TextStyle(fontWeight: FontWeight.bold),
-              ),
-              const SizedBox(width: 4),
-              const Icon(Icons.add, size: 14),
-            ],
+            ),
           ),
         ),
       ),

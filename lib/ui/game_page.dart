@@ -414,14 +414,19 @@ class GamePageState extends State<GamePage> with WidgetsBindingObserver {
               )
               .toDouble();
           final control = Container(
-            decoration: frame(a),
+            decoration: BoxDecoration(
+              image: DecorationImage(
+                image: AssetImage(a.image('plaque')),
+                fit: BoxFit.fill,
+              ),
+            ),
             padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
             child: Row(
               children: [
                 IconButton(
                   tooltip: tr('pause'),
                   onPressed: moving ? null : pause,
-                  icon: const Icon(Icons.pause_rounded),
+                  icon: const Art('pause', width: 33, height: 33),
                 ),
                 Expanded(
                   child: Text(
@@ -433,7 +438,7 @@ class GamePageState extends State<GamePage> with WidgetsBindingObserver {
                     ),
                   ),
                 ),
-                const Wallet(),
+                const SizedBox(width: 84, height: 38, child: Wallet()),
               ],
             ),
           );
@@ -449,27 +454,19 @@ class GamePageState extends State<GamePage> with WidgetsBindingObserver {
                   const SizedBox(height: 6),
                   Row(
                     children: [
-                      for (final item in [
-                        ('hint', Icons.lightbulb_outline),
-                        ('slot', Icons.add_box_outlined),
-                        ('swap', Icons.swap_horiz),
-                      ])
+                      for (final item in ['hint', 'slot', 'swap'])
                         Expanded(
                           child: Padding(
                             padding: const EdgeInsets.symmetric(horizontal: 2),
                             child: GameButton(
-                              tr(
-                                item.$1 == 'swap' && swapping
-                                    ? 'cancel'
-                                    : item.$1,
-                              ),
+                              tr(item == 'swap' && swapping ? 'cancel' : item),
                               moving ||
-                                      (item.$1 == 'slot' && s.capacity == 6) ||
-                                      (item.$1 == 'swap' &&
+                                      (item == 'slot' && s.capacity == 6) ||
+                                      (item == 'swap' &&
                                           (s.swapped || s.tray.length < 2))
                                   ? null
-                                  : () => assist(item.$1),
-                              icon: item.$2,
+                                  : () => assist(item),
+                              art: 'assist-$item',
                             ),
                           ),
                         ),
@@ -503,11 +500,21 @@ class GamePageState extends State<GamePage> with WidgetsBindingObserver {
                         const SizedBox(height: 5),
                         SizedBox(
                           width: rackWidth,
-                          height: math.min(57, rackWidth / 6),
+                          height: math.min(76, rackWidth / 4.8),
                           child: DecoratedBox(
-                            decoration: frame(a, gold: true),
+                            decoration: BoxDecoration(
+                              image: DecorationImage(
+                                image: AssetImage(a.image('trayFrame')),
+                                fit: BoxFit.fill,
+                              ),
+                            ),
                             child: Padding(
-                              padding: const EdgeInsets.all(5),
+                              padding: EdgeInsets.fromLTRB(
+                                rackWidth * .075,
+                                13,
+                                rackWidth * .075,
+                                7,
+                              ),
                               child: Row(
                                 textDirection: TextDirection.ltr,
                                 children: List.generate(s.capacity, (i) {
@@ -529,12 +536,12 @@ class GamePageState extends State<GamePage> with WidgetsBindingObserver {
                                               GlobalKey.new,
                                             ),
                                             decoration: BoxDecoration(
-                                              color: a.color('deep'),
-                                              border: Border.all(
-                                                color: a.color('border'),
+                                              image: DecorationImage(
+                                                image: AssetImage(
+                                                  a.image('slotWell'),
+                                                ),
+                                                fit: BoxFit.fill,
                                               ),
-                                              borderRadius:
-                                                  BorderRadius.circular(8),
                                             ),
                                             child: id == null
                                                 ? null
@@ -569,7 +576,7 @@ class GamePageState extends State<GamePage> with WidgetsBindingObserver {
                                 child: DecoratedBox(
                                   decoration: BoxDecoration(
                                     image: DecorationImage(
-                                      image: AssetImage(a.image('boardFrame')),
+                                      image: AssetImage(a.boardFrame(n)),
                                       fit: BoxFit.fill,
                                       scale: 3,
                                       centerSlice: const Rect.fromLTRB(
