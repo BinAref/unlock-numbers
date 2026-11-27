@@ -132,7 +132,10 @@ class GameButton extends StatelessWidget {
       disabledForegroundColor: a.color('inactive'),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       minimumSize: const Size(64, 44),
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+      padding: EdgeInsets.symmetric(
+        horizontal: art == null ? 14 : 7,
+        vertical: 8,
+      ),
     );
     return DecoratedBox(
       decoration: BoxDecoration(
@@ -150,17 +153,21 @@ class GameButton extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             if (art != null) ...[
-              Art(art!, width: 26, height: 26),
-              const SizedBox(width: 4),
+              Art(art!, width: 23, height: 23),
+              const SizedBox(width: 3),
             ] else if (icon != null) ...[
               Icon(icon, size: 19),
               const SizedBox(width: 7),
             ],
             Flexible(
-              child: Text(
-                label,
-                textAlign: TextAlign.center,
-                style: const TextStyle(fontWeight: FontWeight.w700),
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(fontWeight: FontWeight.w700),
+                ),
               ),
             ),
           ],

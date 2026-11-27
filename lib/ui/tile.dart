@@ -54,7 +54,9 @@ class NumberTile extends StatelessWidget {
               colorFilter: ColorFilter.mode(surface, BlendMode.color),
               opacity: locked ? .55 : .64,
             ),
-            borderRadius: BorderRadius.circular(a.metric('tileRadius')),
+            borderRadius: BorderRadius.circular(
+              (side * .19).clamp(2.0, a.metric('tileRadius')),
+            ),
             gradient: LinearGradient(
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,

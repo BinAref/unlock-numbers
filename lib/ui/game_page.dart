@@ -596,62 +596,69 @@ class GamePageState extends State<GamePage> with WidgetsBindingObserver {
                                     ),
                                     child: Directionality(
                                       textDirection: TextDirection.ltr,
-                                      child: GridView.builder(
-                                        physics:
-                                            const NeverScrollableScrollPhysics(),
-                                        padding: EdgeInsets.zero,
-                                        itemCount: n * n,
-                                        gridDelegate:
-                                            SliverGridDelegateWithFixedCrossAxisCount(
-                                              crossAxisCount: n,
-                                              crossAxisSpacing: 4,
-                                              mainAxisSpacing: 4,
-                                            ),
-                                        itemBuilder: (c, i) {
-                                          final flag = s.cells[i];
-                                          return Semantics(
-                                            label: flag == 0
-                                                ? tr('empty')
-                                                : boardTileLabel(
-                                                    tr,
-                                                    l,
-                                                    i,
-                                                    flag == 1,
-                                                  ),
-                                            button: flag == 2,
-                                            enabled: flag == 2,
-                                            child: GestureDetector(
-                                              onTap:
-                                                  flag == 2 &&
-                                                      !moving &&
-                                                      !swapping
-                                                  ? () => take(i)
-                                                  : null,
-                                              child: Container(
-                                                key: boardKeys.putIfAbsent(
-                                                  i,
-                                                  GlobalKey.new,
-                                                ),
-                                                decoration: BoxDecoration(
-                                                  color: a.color('deep'),
-                                                  borderRadius:
-                                                      BorderRadius.circular(
-                                                        a.metric('tileRadius'),
-                                                      ),
-                                                ),
-                                                child: flag == 0
-                                                    ? null
-                                                    : NumberTile(
-                                                        l,
-                                                        i,
-                                                        locked: flag == 1,
-                                                        showArrows: true,
-                                                        highlight: i == hint,
-                                                      ),
+                                      child: ColoredBox(
+                                        color: a.color('deep'),
+                                        child: GridView.builder(
+                                          physics:
+                                              const NeverScrollableScrollPhysics(),
+                                          padding: EdgeInsets.zero,
+                                          itemCount: n * n,
+                                          gridDelegate:
+                                              SliverGridDelegateWithFixedCrossAxisCount(
+                                                crossAxisCount: n,
+                                                crossAxisSpacing: n >= 7
+                                                    ? 2
+                                                    : 4,
+                                                mainAxisSpacing: n >= 7 ? 2 : 4,
                                               ),
-                                            ),
-                                          );
-                                        },
+                                          itemBuilder: (c, i) {
+                                            final flag = s.cells[i];
+                                            return Semantics(
+                                              label: flag == 0
+                                                  ? tr('empty')
+                                                  : boardTileLabel(
+                                                      tr,
+                                                      l,
+                                                      i,
+                                                      flag == 1,
+                                                    ),
+                                              button: flag == 2,
+                                              enabled: flag == 2,
+                                              child: GestureDetector(
+                                                onTap:
+                                                    flag == 2 &&
+                                                        !moving &&
+                                                        !swapping
+                                                    ? () => take(i)
+                                                    : null,
+                                                child: Container(
+                                                  key: boardKeys.putIfAbsent(
+                                                    i,
+                                                    GlobalKey.new,
+                                                  ),
+                                                  decoration: BoxDecoration(
+                                                    color: a.color('deep'),
+                                                    borderRadius:
+                                                        BorderRadius.circular(
+                                                          a.metric(
+                                                            'tileRadius',
+                                                          ),
+                                                        ),
+                                                  ),
+                                                  child: flag == 0
+                                                      ? null
+                                                      : NumberTile(
+                                                          l,
+                                                          i,
+                                                          locked: flag == 1,
+                                                          showArrows: true,
+                                                          highlight: i == hint,
+                                                        ),
+                                                ),
+                                              ),
+                                            );
+                                          },
+                                        ),
                                       ),
                                     ),
                                   ),
