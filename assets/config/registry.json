@@ -29,6 +29,7 @@
     }
   ],
   "defaultLocale": "ar",
+  "modes": {"endless": {"enabled": true}},
   "defaultTheme": "night",
   "appearance": "assets/themes/kingdom.json",
   "economy": "assets/config/economy.json",

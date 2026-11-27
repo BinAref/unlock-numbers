@@ -132,7 +132,7 @@ class ChallengePage extends StatelessWidget {
     final r = Realm.of(c), a = r.store.account.challenge;
     final n = a == null ? 1 : a.level.number + (a.settled ? 1 : 0);
     return PageFrame(
-      'challenge',
+      'endless',
       Container(
         decoration: frame(r.art),
         width: double.infinity,

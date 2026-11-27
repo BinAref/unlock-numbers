@@ -79,6 +79,7 @@ class GameStore extends ChangeNotifier {
     a,
   ) async {
     final prior = a.attempt(run);
+    if (run && !catalog.endlessAvailable) return null;
     if (!run && n > a.next) return null;
     if (prior != null && prior.level.number == n && !reset && !prior.settled)
       return true;

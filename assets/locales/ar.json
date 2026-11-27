@@ -14,6 +14,8 @@
   "gates": "بوابات المملكة",
   "map": "خريطة المراحل",
   "challenge": "التحدي",
+  "endless": "التحدي اللانهائي",
+  "profileSummary": "{name}، {level}",
   "shop": "المتجر",
   "guide": "دليل اللعب",
   "freshPuzzles": "ألغاز متجددة",

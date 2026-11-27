@@ -6,8 +6,13 @@ import '../resources/catalog.dart';
 
 class Scene extends StatelessWidget {
   final Widget child;
-  final bool full;
-  const Scene({super.key, required this.child, this.full = false});
+  final bool full, safeContent;
+  const Scene({
+    super.key,
+    required this.child,
+    this.full = false,
+    this.safeContent = true,
+  });
   @override
   Widget build(BuildContext context) {
     final a = Realm.of(context).art;
@@ -62,7 +67,7 @@ class Scene extends StatelessWidget {
           },
         ),
         ColoredBox(color: a.color(full ? 'overlay' : 'veil')),
-        SafeArea(child: child),
+        if (safeContent) SafeArea(child: child) else child,
       ],
     );
   }

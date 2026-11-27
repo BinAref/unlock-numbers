@@ -76,6 +76,7 @@ class Catalog {
   Catalog(this.registry, this.economy, this.audio, this.languages, this.themes);
   String get defaultLang => registry['defaultLocale'];
   String get defaultTheme => registry['defaultTheme'];
+  bool get endlessAvailable => registry['modes']['endless']['enabled'] == true;
   Iterable<Choice> get localeOptions => (registry['locales'] as List).map(
     (e) => Choice(e['id'], e['name'], e['file']),
   );

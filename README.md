@@ -37,6 +37,7 @@ node tools/prepare-web.mjs
 | العملات ومكافأة الفوز وسعر المساعدة وحزم الشراء | `assets/config/economy.json` |
 | المقاطع الصوتية والرسوم | `assets/config/audio.json` و`assets/audio/` و`assets/art/` |
 | قواعد المطابقة والفتح والحل والتحدي | `lib/game/` |
+| إتاحة بوابة التحدي اللانهائي | `modes.endless.enabled` في `assets/config/registry.json` |
 | الشاشات والحركة ومكونات العرض | `lib/ui/` |
 | الحفظ والمكافآت والشراء والإعلانات | `lib/services/` |
 

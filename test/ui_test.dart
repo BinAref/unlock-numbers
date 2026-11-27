@@ -76,6 +76,55 @@ void main() {
       expect(tester.takeException(), null);
     },
   );
+  testWidgets(
+    'the gate follows availability and keeps campaign progress separate',
+    (tester) async {
+      for (final available in [false, true]) {
+        final variant = Catalog(
+          {
+            ...catalog.registry,
+            'modes': {
+              'endless': {'enabled': available},
+            },
+          },
+          catalog.economy,
+          catalog.audio,
+          catalog.languages,
+          catalog.themes,
+        );
+        final s = await GameStore.open(
+          variant,
+          save: MemoryFile(),
+          levels: levels(),
+          reduced: true,
+        );
+        await s.start(false, 1);
+        await tester.pumpWidget(
+          KingdomApp(s, key: UniqueKey(), enableAudio: false),
+        );
+        await tester.pumpAndSettle();
+        expect(find.byTooltip(s.text('theme')), findsNothing);
+        expect(find.text(s.text('resume')), findsOneWidget);
+        final gate = find.text(s.text('endless'));
+        if (!available) {
+          expect(gate, findsNothing);
+          expect(await s.start(true, 1), isNull);
+          continue;
+        }
+        await tester.tap(gate);
+        await tester.pumpAndSettle();
+        await tester.tap(find.text(s.text('play')));
+        await tester.pumpAndSettle();
+        final run = s.account.challenge!;
+        expect(run.level.arrows, isNotNull);
+        expect(run.level.challenge, isTrue);
+        expect(s.account.campaign!.level.challenge, isFalse);
+        final seed = run.level.seed;
+        await s.start(true, 1);
+        expect(s.account.challenge!.level.seed, seed);
+      }
+    },
+  );
   testWidgets('nine board sizes fit small phones in all three languages', (
     tester,
   ) async {

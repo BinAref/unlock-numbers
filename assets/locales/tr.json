@@ -14,6 +14,8 @@
   "gates": "Krallık kapıları",
   "map": "Bölüm haritası",
   "challenge": "Meydan okuma",
+  "endless": "Sonsuz meydan okuma",
+  "profileSummary": "{name}, {level}",
   "shop": "Hazine",
   "guide": "Oyun rehberi",
   "freshPuzzles": "Yeni bulmacalar",

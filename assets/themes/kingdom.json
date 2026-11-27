@@ -41,7 +41,9 @@
     "portrait": "assets/art/wizard.webp",
     "settings": "assets/art/settings.webp",
     "plaque": "assets/art/plaque.webp",
-    "boardFrame": "assets/art/board.webp"
+    "boardFrame": "assets/art/board.webp",
+    "campaignButton": "assets/art/campaign.webp",
+    "walletPlate": "assets/art/wallet.webp"
   },
   "metrics": {
     "maxWidth": 1140,
